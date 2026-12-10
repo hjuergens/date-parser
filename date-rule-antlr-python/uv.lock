@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.13"
 
 [[package]]
@@ -39,7 +39,7 @@ source = { virtual = "." }
 dependencies = [
     { name = "antlr4-python3-runtime" },
     { name = "hijridate" },
-    { name = "lunardate" },
+    { name = "lunar-python" },
     { name = "pyluach" },
 ]
 
@@ -53,7 +53,7 @@ dev = [
 requires-dist = [
     { name = "antlr4-python3-runtime", specifier = "==4.13.2" },
     { name = "hijridate", specifier = ">=2.6.0" },
-    { name = "lunardate", specifier = ">=0.3.0" },
+    { name = "lunar-python", specifier = ">=1.5.0" },
     { name = "pyluach", specifier = ">=2.3.0" },
 ]
 
@@ -91,13 +91,10 @@ wheels = [
 ]
 
 [[package]]
-name = "lunardate"
-version = "0.3.0"
+name = "lunar-python"
+version = "1.5.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/4a/70/6d4d14313b5d9eab05e37c761164dd572d95386bd6238354b04b989e0eae/lunardate-0.3.0.tar.gz", hash = "sha256:ae1daa9140bb1078b2c8e2a5b1623e6f25cf0443eca9ef2d6df27a4644f25fef", size = 18571, upload-time = "2026-07-07T05:05:39.019Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/13/65/b0f833b26f932c865efd25790960bb83481098d66ed8b4ceac8a91859433/lunardate-0.3.0-py3-none-any.whl", hash = "sha256:68c1beaf7704c55c8a2c929d14be3ca98da55992d0ec3c0dd57eae2a5d4079fb", size = 18784, upload-time = "2026-07-07T05:05:38.029Z" },
-]
+sdist = { url = "https://files.pythonhosted.org/packages/6c/d8/35781f8150850b931b244a31bdbcd54ed243838c03fa8e4457c1f806b673/lunar_python-1.5.0.tar.gz", hash = "sha256:5a6a11bbadf8a8f9cdfcbc5825422dfd27520aeb4b1e58df2bf01bff38531cd6", size = 108581, upload-time = "2026-12-10T12:25:42.742Z" }
 
 [[package]]
 name = "packaging"

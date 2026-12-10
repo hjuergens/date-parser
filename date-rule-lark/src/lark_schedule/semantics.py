@@ -13,7 +13,7 @@ from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 
 from hijridate import Gregorian, Hijri
-from lunardate import LunarDate
+from lunar_python import Lunar, LunarYear
 from pyluach.dates import HebrewDate
 
 
@@ -294,6 +294,16 @@ def month_day(day, month):
     return lambda year: date(year, MONTHS.index(month) + 1, day)
 
 
+def _chinese(year, month, day):
+    """the Gregorian date of a day of a regular (not leap) Chinese month; lunar-python, MIT (lunardate was GPL and a day
+    early in 1978 and 2057)"""
+    lunar_month = LunarYear.fromYear(year).getMonth(month)
+    if lunar_month is None or not 1 <= day <= lunar_month.getDayCount():
+        raise ValueError(f"no day {day} in Chinese month {month} of {year}")
+    solar = Lunar.fromYmd(year, month, day).getSolar()
+    return date(solar.getYear(), solar.getMonth(), solar.getDay())
+
+
 def lunar(day, month, year):
     """the day of a Hijri, Hebrew or Chinese month in the Gregorian year, where one date is needed (an anchor, a
     condition); an error if it occurs twice or not at all"""
@@ -312,7 +322,7 @@ def lunar_dates(day, month, year):
     elif month in HEBREW:
         candidates = [lambda y=y: HebrewDate(y, HEBREW.index(month) + 1, day).to_pydate() for y in (year + 3760, year + 3761)]
     else:
-        candidates = [lambda y=y: LunarDate(y, CHINESE.index(month) + 1, day).to_solar_date() for y in (year - 1, year)]
+        candidates = [lambda y=y: _chinese(y, CHINESE.index(month) + 1, day) for y in (year - 1, year)]
     hits = []
     for candidate in candidates:
         try:

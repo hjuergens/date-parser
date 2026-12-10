@@ -284,10 +284,10 @@ The tools with a lexer get this from their rule order; Peggy, the Scala combinat
   business days, IMM and spot dates, ranges, annual dates, lunar months, rolling, named events); `java.time.Period` can't express business days, so `B`
   is a small `TemporalAmount` of its own. The Python modules share a 231-line `semantics.py` (copied, like the Java helper).
   Lunar months come from libraries: in Java ICU4J (Hebrew) and 6tail's lunar (Chinese), in Python hijridate, pyluach and
-  lunardate, in JavaScript `Intl` (Hebrew) and lunar-javascript. Hijri months come from the official Umm al-Qura table
+  lunar-python, in JavaScript `Intl` (Hebrew) and lunar-javascript. Hijri months come from the official Umm al-Qura table
   (1343 to 1500 AH) of hijridate everywhere; Java and JavaScript carry it as a string of month lengths, because the JDK's
   and ICU's own tables give Shawwal 1451 (2030) a day more. The C module computes the Hebrew calendar and takes
-  Umm al-Qura and Chinese months from a table generated from hijridate and lunardate; its 594-line `semantics.c` ports the rest. ICU's astronomical Chinese calendar puts Chinese New Year
+  Umm al-Qura and Chinese months from a table generated from hijridate and lunar-python; its 594-line `semantics.c` ports the rest. ICU's astronomical Chinese calendar puts Chinese New Year
   2027 and 2030 a day off (the new moon falls within minutes of midnight in Beijing), which the generated cases caught.
 ² Including the hand-written scanner (about 75 lines).
 ³ Including JavaScript date arithmetic that reproduces `java.time` (about 175 lines with markets, business days, IMM and spot dates,

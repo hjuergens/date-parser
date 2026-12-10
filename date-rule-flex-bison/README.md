@@ -143,6 +143,6 @@ or newer and SWIG 4; the Dockerfile has both.
 - **Errors in the evaluation** unwind with `longjmp` to `schedule_evaluate`. Every list the evaluation allocates is registered
   and freed there, also after an error. A market's holidays per year are cached in the market.
 - **Calendars without libraries.** The Hebrew calendar is arithmetic (after Reingold and Dershowitz, *Calendrical Calculations*).
-  Umm al-Qura is observed and the Chinese calendar depends on astronomy, so both are tables generated from hijridate and lunardate,
+  Umm al-Qura is observed and the Chinese calendar depends on astronomy, so both are tables generated from hijridate and lunar-python,
   the libraries of the Python modules: `uv run --project ../date-rule-lark python scripts/lunar_tables.py > src/lunar_tables.h`.
   The equinoxes and solar terms are the VSOP87 code of the other modules.

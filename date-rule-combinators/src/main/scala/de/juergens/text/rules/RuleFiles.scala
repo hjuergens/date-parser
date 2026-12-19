@@ -182,12 +182,15 @@ class RuleFiles private () extends RegexParsers {
   /** a date, a series or a set of dates */
   def operand: Parser[List[Expr]] = "{" ~> rep1sep(expr, ",") <~ "}" | date ^^ (List(_))
 
-  /** [a : step : b], every day without a step; "]" at the start or "[" at the end leaves that endpoint out */
+  /** [a : step : b], every day without a step; "]" at the start or "[" at the end leaves that endpoint out; a step in
+    * business days may name its calendar: [a : 1B ON cal : b] */
   def series: Parser[Expr] =
     ("[" ^^^ false | "]" ^^^ true) ~ endpoint ~
-      (":" ~> ((period <~ ":") ~ opt(endpoint) ^^ { case p ~ e => (Option(p), e) } | endpoint ^^ (e => (None, Some(e))))) ~
+      (":" ~> ((period ~ opt(on) <~ ":") ~ opt(endpoint) ^^ { case p ~ c ~ e => (Option(p), c, e) } |
+        endpoint ^^ (e => (None, None, Some(e))))) ~
       ("]" ^^^ false | "[" ^^^ true) ^^ {
-      case startOut ~ first ~ ((step, last)) ~ endOut => ScheduleSemantics.series(first, step.orNull, last.orNull, startOut, endOut)
+      case startOut ~ first ~ ((step, on, last)) ~ endOut =>
+        RuleCatalog.series(first, step.orNull, on.orNull, last.orNull, startOut, endOut)
     }
 
   /** an endpoint is one date, so it can't be a series */

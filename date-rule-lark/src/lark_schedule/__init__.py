@@ -66,13 +66,13 @@ class Rules(Transformer):
     def dates_in_year(self, *annuals):
         return semantics.dates_in_year(annuals)
 
-    def series(self, start_out, first, step, last, end_out):
+    def series(self, start_out, first, step, last, end_out, step_market=None):
         step = step or semantics.period(1, "D")
         if last is None and end_out:
             raise ValueError("an open series ends with ]")
         if not step.is_positive():
             raise ValueError(f"step must be positive: {step}")
-        return semantics.series_date(first, step, last, start_out, end_out)
+        return semantics.series_date(first, step, last, start_out, end_out, step_market)
 
     def element(self, series):
         return series

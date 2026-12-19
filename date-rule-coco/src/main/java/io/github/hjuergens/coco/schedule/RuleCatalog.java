@@ -569,6 +569,17 @@ public final class RuleCatalog {
 
     // moves
 
+    /** [a : 1B ON cal : b]: a series stepping in business days of the calendar */
+    public static Expr series(Expr first, TemporalAmount step, CalendarSpec on, Expr last, boolean startOut, boolean endOut) {
+        if (on == null) {
+            return ScheduleSemantics.series(first, step, last, startOut, endOut);
+        }
+        if (!(step instanceof ScheduleSemantics.BusinessDays)) {
+            throw new IllegalArgumentException("ON in a step needs business days (B)");
+        }
+        return ScheduleSemantics.series(first, step, c -> market(on, c, null), last, startOut, endOut);
+    }
+
     /** + 1M [ENDEND] [ON ...]: with ENDEND the last business day of a month goes to the last one of the target month */
     public static Move plus(TemporalAmount period, int sign, boolean endend, CalendarSpec on) {
         return (date, context) -> {

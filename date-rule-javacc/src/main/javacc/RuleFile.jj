@@ -324,11 +324,12 @@ List<Expr> Operand() :
  * first ":" a number starts the step (1D) or the end (3 MAR), so the step needs a lookahead of two tokens.
  */
 Expr Series() :
-{ Expr first, last = null; TemporalAmount step = null; boolean startOut = false, endOut = false; }
+{ Expr first, last = null; TemporalAmount step = null; CalendarSpec on = null; boolean startOut = false, endOut = false; }
 {
   ( "[" | "]" { startOut = true; } )
   first = Endpoint() ":"
-  ( LOOKAHEAD(2) step = Period() ":" ( last = Endpoint() )?   // none: an open series [SPOT : 1Q : ]
+  ( LOOKAHEAD(2) step = Period() ( on = On() { step = RuleCatalog.step(step, on); } )? ":"   // 1B ON cal
+    ( last = Endpoint() )?   // none: an open series [SPOT : 1Q : ]
   | last = Endpoint()
   )
   ( "]" | "[" { endOut = true; } )

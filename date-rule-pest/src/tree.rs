@@ -244,7 +244,11 @@ fn series(node: &Node) -> R<Series> {
     if !step.is_positive() {
         return error(format!("step must be positive: {step:?}"));
     }
-    Ok(Series { first, step, last, start_out, end_out })
+    let on = on(node)?;
+    if on.is_some() && step.business == 0 {
+        return error("ON in a step needs business days (B)".into());
+    }
+    Ok(Series { first, step, last, start_out, end_out, on })
 }
 
 pub fn annual(node: &Node) -> R<Annual> {

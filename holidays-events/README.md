@@ -107,7 +107,7 @@ Shifts follow the date and apply left to right.
 | `> NEAREST ON scope` | if it is not a business day: a Sunday or Monday the business day after, any other day the one before (FpML's NEAREST) | `> NEAREST ON country:US` |
 | `> NEAREST MON` | the date itself if it is a Monday, else the nearer Monday (ties forward) | `> NEAREST IMM` (the nearest IMM date) |
 | `> EOM` | the last day of the month (also `BOM`, `EOQ`, `EOY`, ...) | `1 FEB > EOM > PRECEDING` (the last business day of February) |
-| `ON scope` | which calendar the business days come from; without it, the rule's own scope | `> PRECEDING ON central_bank:FED` |
+| `ON scope` | which calendar the business days come from (not the overnight tenor); without it, the rule's own scope | `> PRECEDING ON central_bank:FED` |
 
 Because `NEXT` is strictly after, "the Wednesday on or after the 16th" is written `16 JAN - 1D > NEXT WED`.
 

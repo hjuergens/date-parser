@@ -92,11 +92,13 @@
    :include        (fn [operand & shifts] (fn [left] (shifted (ScheduleSemantics/combined left true operand) shifts)))
    :exclude        (fn [operand & shifts] (fn [left] (shifted (ScheduleSemantics/combined left false operand) shifts)))
    :operand        (fn [& exprs] (vec exprs))
+   :step           (fn [period & [on]] {:period period :on on})
    :series         (fn ([start-out first last end-out]   ; [a : b], or an open series [a : step : ]
-                      (if (instance? java.time.temporal.TemporalAmount last)
-                        (ScheduleSemantics/series first last nil start-out end-out)
+                      (if (map? last)
+                        (RuleCatalog/series first (:period last) (:on last) nil start-out end-out)
                         (ScheduleSemantics/series first nil last start-out end-out)))
-                     ([start-out first step last end-out] (ScheduleSemantics/series first step last start-out end-out)))
+                     ([start-out first step last end-out]
+                      (RuleCatalog/series first (:period step) (:on step) last start-out end-out)))
    :closed-start   (fn [] false)
    :open-start     (fn [] true)
    :closed-end     (fn [] false)

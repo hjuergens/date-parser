@@ -165,6 +165,8 @@ pub struct Series {
     pub last: Option<Expr>,
     pub start_out: bool,
     pub end_out: bool,
+    /// [a : 1B ON cal : b] (rule files): the calendar of the step's business days, else the market of the context
+    pub on: Option<Cal>,
 }
 
 #[derive(Clone, Debug)]

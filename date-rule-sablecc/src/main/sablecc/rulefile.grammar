@@ -269,7 +269,7 @@ Productions
 	/* an endpoint is one date, so it can't be a series */
 	endpoint = single_date shift*;
 
-	step = period colon;
+	step = period on? colon;   /* 1B ON cal: the step's own calendar */
 
 	start_bracket
 		= {closed} l_bracket

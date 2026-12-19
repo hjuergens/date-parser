@@ -343,6 +343,17 @@ public final class RuleCatalog {
 
     // ================= the context of a rule =================
 
+    /** the step of a series; ON gives its business days a calendar of their own: [a : 1B ON cal : b] */
+    public static TemporalAmount step(TemporalAmount step, CalendarSpec on) {
+        if (on == null) {
+            return step;
+        }
+        if (!(step instanceof ScheduleSemantics.BusinessDays days)) {
+            throw new IllegalArgumentException("ON in a step needs business days (B)");
+        }
+        return new ScheduleSemantics.BusinessDays(days.count(), context -> market(on, context, null));
+    }
+
     /** the calendar of ON ...; without ON the market of the context (in a rule: its own scope) */
     static Market market(CalendarSpec on, Context context, String pair) {
         if (on == null) {

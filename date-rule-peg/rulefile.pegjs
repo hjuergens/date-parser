@@ -726,7 +726,8 @@ ignore
       return { days, currencies: currencies ?? [] };
     }
 
-// in an expression one term only, as "&" there is include: ON country:BR, ON usd_eur, ON (a & b)
+// the calendar of business days (ON as in "on that calendar", not the overnight tenor); in an expression one term only,
+// as "&" there is include: ON country:BR, ON usd_eur, ON (a & b)
 on
   = "ON" wordEnd ws spec:(s:scope { return { scope: s, ignore: null }; } / n:name { return { named: n }; } / "(" ws @calendar ws ")") {
       return spec;
@@ -770,15 +771,22 @@ operand
   = "{" ws head:expr tail:(ws "," ws @expr)* ws "}" { return [head, ...tail]; }
   / d:date { return [d]; }
 
-// [a : step : b], every day without a step; "]" at the start or "[" at the end leaves that endpoint out
+// [a : step : b], every day without a step; "]" at the start or "[" at the end leaves that endpoint out; a step in
+// business days may name its calendar: [a : 1B ON cal : b]
 series
   = open:("[" / "]") ws first:endpoint ws ":" ws
-    rest:(step:period ws ":" ws last:endpoint? { return [step, last]; } / last:endpoint { return [null, last]; })
+    rest:(step:seriesStep ws ":" ws last:endpoint? { return [step, last]; } / last:endpoint { return [null, last]; })
     ws close:("]" / "[") {
       const step = rest[0] ?? { months: 0, days: 1, business: 0 }, last = rest[1];
       if (step.months <= 0 && step.days <= 0 && step.business <= 0 && !(step.fixing > 0)) throw new RangeError('step must be positive');
       if (last === null && close === '[') throw new RangeError('an open series ends with ]');
       return series(first, step, last, open === ']', close === '[');
+    }
+
+seriesStep
+  = p:period on:(ws @on)? {
+      if (on && !p.business) throw new RangeError('ON in a step needs business days (B)');
+      return on ? { ...p, market: (c) => market(on, c) } : p;
     }
 
 // an endpoint is one date, so it can't be a series

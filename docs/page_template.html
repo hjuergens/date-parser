@@ -270,7 +270,7 @@
         <tr><td>24 DEC IF MON TUE WED THU</td><td>Christmas Eve when it falls on Monday to Thursday, otherwise no date</td><td>an exchange that closes early on 24 December only on those weekdays</td></tr>
         <tr><td>1 SHAWWAL, 1 ZHENGYUE</td><td>Eid al-Fitr and Chinese New Year in the year of <code>T</code></td><td>holidays from the Hijri and Chinese calendars in a Gulf or Asian market calendar</td></tr>
         <tr><td>@FOMC + 1B</td><td>the business day after each FOMC decision of that year (a named event)</td><td>a follow-up date after each Fed rate decision</td></tr>
-        <tr><td>[T : T + 7D] \ {1 JAN, 6 JAN} &amp; 25 DEC</td><td>the days of the coming week without 1 and 6 January, plus 25 December: sorted, without duplicates</td><td>a working calendar built from a range, with holidays taken out and a special day added</td></tr>
+        <tr><td>[T : T + 7D] \ {1 JAN, 6 JAN} &amp; 25 DEC</td><td>the days of the coming week without 1 and 6 January, plus 25 December: sorted, without duplicates</td><td>the run days of a daily batch job in the coming week: paused on two holidays, with one extra run on 25 December</td></tr>
         <tr><td>[T : 1Y : T + 2Y] &gt; {1 FEB, 1 MAY}</td><td>1 February and 1 May of this year and the next two</td><td>dates fixed by the calendar each year, such as review or dividend dates</td></tr>
         <tr><td>5TH [SPOT : 1Q : ] &gt; EOQ &gt; 3RD WED IN MONTH</td><td>the 5th IMM date after spot, picked from an open series</td><td>the fifth listed quarterly futures contract</td></tr>
         <tr><td>T &gt; 2ND LAST BD IN MONTH</td><td>the second-to-last business day in the month of <code>T</code></td><td>a month-end deadline two business days before the month ends</td></tr>
@@ -496,7 +496,7 @@ ORDINAL  = NUM ("ST" | "ND" | "RD" | "TH") .  <span class="c">(* 3RD, one token 
     <p class="lead">
       A schedule says which dates; a rule file says whose dates they are. Its grammar wraps the schedule language in
       declarations. It started in the Lark module as <a href="{{REPO}}date-rule-lark/src/lark_schedule/rules.lark">rules.lark</a>;
-      now all {{TOOL_COUNT}} implementations read rule files with their own tool and pass the 124 cases of
+      now all {{TOOL_COUNT}} implementations read rule files with their own tool and pass the 129 cases of
       <a href="{{REPO}}examples/rules.txt">examples/rules.txt</a>.
     </p>
     <pre><code>rule xnys.juneteenth for juneteenth in exchange:XNYS valid from 2022-01-01 = 19 JUN {SAT - 1D, SUN + 1D}
@@ -511,7 +511,8 @@ rule sa.eid_al_fitr for eid_al_fitr in country:SA
         <p>A key, the event it dates, the scope whose calendar it belongs to (<code>country:GB</code>, <code>exchange:XNYS</code>,
           <code>central_bank:FED</code>, …), an optional validity, the schedule, and attributes: the kind of day
           (<code>closed</code>, <code>short_day</code>, <code>working_day</code>, <code>event</code>, …), a session, a precision, a note, and citations.
-          <code>@key</code> refers to the dates of another rule; business-day shifts use the calendar of the rule's scope, or <code>ON</code> another one.</p></li>
+          <code>@key</code> refers to the dates of another rule; business-day shifts use the calendar of the rule's scope, or <code>ON</code> another one (<code>ON</code> names a calendar here, not the overnight tenor); so does a range's step:
+          <code>[T : 1B ON sofr_fixing : T + 1W]</code> gives the SOFR fixing days of a week, without Thanksgiving.</p></li>
       <li><strong>Rules only project</strong>
         <p>Central banks and statistics offices publish their dates a year or two ahead. Those dates are data, given to the evaluator,
           never part of a rule: they replace a rule's projection for that year, and dates that are only ever announced have no rule.

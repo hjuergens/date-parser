@@ -106,20 +106,22 @@ def event(name):
     return lambda context: take(context, lambda c: occurrences(name, base(c).year, c))
 
 
-def series_date(first, step, last, start_out, end_out):
+def series_date(first, step, last, start_out, end_out, step_market=None):
     """[first : step : last]: one element of the series, bound by values(), so the shifts after it apply to each;
-    [first : step : ] (last None) is open, only under a pick, which sets how many elements it yields"""
+    [first : step : ] (last None) is open, only under a pick, which sets how many elements it yields; step_market (a
+    function of the context) is the calendar of a step ON cal (rule files), else the market of the context"""
     def dates(c):
+        market = step_market(c) if step_market else c.market
         if last is not None:
             firsts, lasts = values(first, c), values(last, c)
             if len(firsts) == len(lasts) > 1:   # one range per occurrence: [@E - 3D : @E + 1D]
                 return sorted({d for a, b in zip(firsts, lasts)
-                               for d in series(a, step, b, start_out, end_out, c.market, c.fixing)})
-            return series(single(first, c), step, single(last, c), start_out, end_out, c.market, c.fixing)
+                               for d in series(a, step, b, start_out, end_out, market, c.fixing)})
+            return series(single(first, c), step, single(last, c), start_out, end_out, market, c.fixing)
         if c.limit is None:
             raise ValueError("an open series needs a pick in front of the item")
         start = single(first, c)
-        return [d for d in (plus(start, step.times(k), 1, c.market, c.fixing) for k in range(c.limit))
+        return [d for d in (plus(start, step.times(k), 1, market, c.fixing) for k in range(c.limit))
                 if not (start_out and d <= start)]
     return lambda context: take(context, dates)
 

@@ -202,6 +202,13 @@ class RuleVisitor(Rules):
         on = ctx.on()
         return on and self.visit(on)
 
+    def visitSeries(self, ctx):
+        """[a : 1B ON cal : b]: the step's business days on the calendar of ON"""
+        on = ctx.stepOn and self.visit(ctx.stepOn)
+        if on is not None and not self.visit(ctx.step).business:
+            raise ValueError("ON in a step needs business days (B)")
+        return super().visitSeries(ctx, None if on is None else (lambda c: catalog.market(on, c)))
+
     def visitOn(self, ctx):
         if ctx.SCOPE():
             return "scope", ctx.SCOPE().getText(), None

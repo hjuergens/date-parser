@@ -187,8 +187,8 @@ rule us.thanksgiving for thanksgiving in country:US = 4 THU NOV;
 # interest rate swaps: the period dates are whole numbers of months from the effective date (a range), each rolled
 # modified following on the leg's calendar. A EURIBOR leg (2 years, quarterly, from the spot date of a trade on
 # 2027-03-25): the rate of a period is fixed two TARGET2 days before its adjusted start. A SOFR leg (2 years, annual):
-# payment two business days after each adjusted period end; a daily rate is looked back two fixing days. The fixing
-# days of a whole period are not written yet: a range steps in business days only without a calendar (no ": 1B ON")
+# payment two business days after each adjusted period end; a daily rate is looked back two fixing days. A range
+# steps through the fixing days of a period with ": 1B ON calendar :" (Thanksgiving week 2027); ON needs a step in B
 rule target2.new_years_day for new_years_day in settlement_system:TARGET2 = 1 JAN;
 rule target2.good_friday for good_friday in settlement_system:TARGET2 = EASTER - 2D;
 rule target2.easter_monday for easter_monday in settlement_system:TARGET2 = EASTER + 1D;
@@ -205,6 +205,11 @@ calendar sofr_fixing = segment:US_BOND;
 [2027-06-30] [T + 1Y : 1Y : T + 2Y] > MODFOLLOWING ON sofr_fixing + 2B ON sofr_fixing => 2028-07-05, 2029-07-03
 [2027-11-29] T - 2B ON sofr_fixing => 2027-11-24
 [2027-11-26] T - 2B ON sofr_fixing => 2027-11-23
+[2027-11-22] [T : 1B ON sofr_fixing : T + 1W] => 2027-11-22, 2027-11-23, 2027-11-24, 2027-11-26, 2027-11-29
+[2027-11-22] [T : 1B ON sofr_fixing : T + 1W] - 2B ON sofr_fixing => 2027-11-18, 2027-11-19, 2027-11-22, 2027-11-23, 2027-11-24
+[2027-11-22] [T : 1B : T + 1W] => 2027-11-22, 2027-11-23, 2027-11-24, 2027-11-25, 2027-11-26, 2027-11-29
+[2027-11-22] 3RD [T : 1B ON sofr_fixing : ] => 2027-11-26
+[2027-11-22] [T : 1M ON sofr_fixing : T + 1Y] => error
 
 # COMEX gold futures: the last trading day is the third last business day of the delivery month; delivery runs from
 # its first to its last business day

@@ -243,17 +243,18 @@ PRODUCTIONS
     } "}"
   .
 
-  /* [a : step : b], every day without a step; "]" at the start or "[" at the end leaves that endpoint out */
-  Series<out Expr d>                      (. Expr first, last = null; TemporalAmount step = null;
+  /* [a : step : b], every day without a step; "]" at the start or "[" at the end leaves that endpoint out; a step in
+     business days may name its calendar: [a : 1B ON cal : b] */
+  Series<out Expr d>                      (. Expr first, last = null; TemporalAmount step = null; CalendarSpec on = null;
                                              boolean startOut = false, endOut = false; .)
   = ( "[" | "]"                           (. startOut = true; .)
     ) Endpoint<out first> ":"
-    ( IF(isStep()) Period<out step> ":"
+    ( IF(isStep()) Period<out step> [ On<out on> ] ":"
       [ Endpoint<out last> ]              /* none: an open series [SPOT : 1Q : ] */
     | Endpoint<out last>
     )
     ( "]" | "["                           (. endOut = true; .)
-    )                                     (. d = ScheduleSemantics.series(first, step, last, startOut, endOut); .)
+    )                                     (. d = RuleCatalog.series(first, step, on, last, startOut, endOut); .)
   .
 
   /* an endpoint is one date, so it can't be a series */

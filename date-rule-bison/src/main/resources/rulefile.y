@@ -391,10 +391,11 @@ moves:
 | moves move                        { $1.add ($2); $$ = $1; }
 ;
 
-/* [a : step : b], every day without a step; "]" at the start or "[" at the end leaves that endpoint out */
+/* [a : step : b], every day without a step; "]" at the start or "[" at the end leaves that endpoint out; a step in
+   business days may name its calendar: [a : 1B ON cal : b] */
 series:
-  start_out endpoint ':' period ':' endpoint end_out   { $$ = ScheduleSemantics.series ($2, $4, $6, $1, $7); }
-| start_out endpoint ':' period ':' end_out            { $$ = ScheduleSemantics.series ($2, $4, null, $1, $6); }   /* open */
+  start_out endpoint ':' period on_opt ':' endpoint end_out   { $$ = RuleCatalog.series ($2, $4, $5, $7, $1, $8); }
+| start_out endpoint ':' period on_opt ':' end_out            { $$ = RuleCatalog.series ($2, $4, $5, null, $1, $7); }   /* open */
 | start_out endpoint ':' endpoint end_out              { $$ = ScheduleSemantics.series ($2, null, $4, $1, $5); }
 ;
 

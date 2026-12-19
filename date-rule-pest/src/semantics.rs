@@ -430,6 +430,7 @@ fn date_node(n: &DateNode, c: &Ctx) -> R<Date> {
 /// [first : step : last]: the elements of the series; [first : step : ] (last None) is open, only under a pick, which
 /// sets how many elements it yields
 fn series_dates(s: &Series, c: &Ctx) -> R<Vec<Date>> {
+    let m = market(&s.on, c, None)?;
     if let Some(last) = &s.last {
         let firsts = dates_of(Thunk::Expr(&s.first), c)?;
         let lasts = dates_of(Thunk::Expr(last), c)?;
@@ -437,11 +438,11 @@ fn series_dates(s: &Series, c: &Ctx) -> R<Vec<Date>> {
             // one range per occurrence: [@E - 3D : @E + 1D]
             let mut all = BTreeSet::new();
             for (a, b) in firsts.iter().zip(&lasts) {
-                all.extend(series(*a, s.step, *b, s.start_out, s.end_out, c)?);
+                all.extend(series(*a, s.step, *b, s.start_out, s.end_out, &*m, c)?);
             }
             return Ok(all.into_iter().collect());
         }
-        return series(single(&s.first, c)?, s.step, single(last, c)?, s.start_out, s.end_out, c);
+        return series(single(&s.first, c)?, s.step, single(last, c)?, s.start_out, s.end_out, &*m, c);
     }
     let Some(limit) = c.limit else {
         return fail("an open series needs a pick in front of the item");
@@ -449,7 +450,7 @@ fn series_dates(s: &Series, c: &Ctx) -> R<Vec<Date>> {
     let start = single(&s.first, c)?;
     let mut out = vec![];
     for k in 0..limit as i64 {
-        let d = plus(start, s.step.times(k), 1, &*c.market, &*c.fixing)?;
+        let d = plus(start, s.step.times(k), 1, &*m, &*c.fixing)?;
         if !(s.start_out && d <= start) {
             out.push(d);
         }
@@ -458,10 +459,11 @@ fn series_dates(s: &Series, c: &Ctx) -> R<Vec<Date>> {
 }
 
 /// first + k * step while not after last; start_out and end_out leave out an endpoint
-fn series(first: Date, step: Period, last: Date, start_out: bool, end_out: bool, c: &Ctx) -> R<Vec<Date>> {
+fn series(first: Date, step: Period, last: Date, start_out: bool, end_out: bool, market: &dyn Market, c: &Ctx)
+    -> R<Vec<Date>> {
     let mut out = vec![];
     for k in 0.. {
-        let d = plus(first, step.times(k), 1, &*c.market, &*c.fixing)?;
+        let d = plus(first, step.times(k), 1, market, &*c.fixing)?;
         if d > last {
             break;
         }

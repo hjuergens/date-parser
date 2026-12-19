@@ -52,21 +52,22 @@
   // [first : step : last]: one element of the series, bound by values(), so the shifts after it apply to each
   function series(first, step, last, startOut, endOut) {
     return (c) => take(c, (c) => {
+      const market = step.market ? step.market(c) : c.market;   // [a : 1B ON cal : b] (rule files): the step's calendar
       if (last !== null) {   // one range per occurrence: [@E - 3D : @E + 1D]
         const firsts = values(first, c), lasts = values(last, c);
         if (firsts.length > 1 && firsts.length === lasts.length) {
-          return distinct(firsts.flatMap((a, i) => expand(a, step, lasts[i], c.market, c.fixing)
+          return distinct(firsts.flatMap((a, i) => expand(a, step, lasts[i], market, c.fixing)
             .filter((d) => !(startOut && compare(d, a) <= 0 || endOut && compare(d, lasts[i]) >= 0))));
         }
       }
       const start = single(first, c);
       if (last === null) {   // an open series [first : step : ], only under a pick, which sets how many elements it yields
         if (!c.limit) throw new Error('an open series needs a pick in front of the item');
-        return Array.from({ length: c.limit }, (_, k) => plus(start, { months: k * step.months, days: k * step.days, business: k * step.business, fixing: k * (step.fixing ?? 0) }, 1, c.market, c.fixing))
+        return Array.from({ length: c.limit }, (_, k) => plus(start, { months: k * step.months, days: k * step.days, business: k * step.business, fixing: k * (step.fixing ?? 0) }, 1, market, c.fixing))
           .filter((d) => !(startOut && compare(d, start) <= 0));
       }
       const end = single(last, c);
-      return expand(start, step, end, c.market, c.fixing)
+      return expand(start, step, end, market, c.fixing)
         .filter((d) => !(startOut && compare(d, start) <= 0 || endOut && compare(d, end) >= 0));
     });
   }

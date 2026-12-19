@@ -104,9 +104,10 @@ op_include = { "&" }
 op_exclude = { "\\" }
 operand_set = { "{" ~ ws ~ expr ~ (ws ~ "," ~ ws ~ expr)* ~ ws ~ "}" }
 
-// [a : step : b], every day without a step; "]" at the start or "[" at the end leaves that endpoint out
+// [a : step : b], every day without a step; "]" at the start or "[" at the end leaves that endpoint out; a step in
+// business days may name its calendar: [a : 1B ON cal : b]
 series = {
-    (start_in | start_out) ~ ws ~ endpoint ~ ws ~ ":" ~ ws ~ (period ~ ws ~ ":" ~ ws ~ endpoint? | endpoint) ~ ws
+    (start_in | start_out) ~ ws ~ endpoint ~ ws ~ ":" ~ ws ~ (period ~ (ws ~ on)? ~ ws ~ ":" ~ ws ~ endpoint? | endpoint) ~ ws
     ~ (end_in | end_out)
 }
 start_in = { "[" }

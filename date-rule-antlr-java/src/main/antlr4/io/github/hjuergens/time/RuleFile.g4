@@ -125,8 +125,8 @@ operand
     | '{' expr (',' expr)* '}'      # setOperand
     ;
 
-series
-    : left=('[' | ']') first=endpoint ':' (step=period ':' last=endpoint? | last=endpoint) right=(']' | '[')
+series      // + a step in business days may name its calendar: [a : 1B ON cal : b]
+    : left=('[' | ']') first=endpoint ':' (step=period on? ':' last=endpoint? | last=endpoint) right=(']' | '[')
     ;
 
 endpoint

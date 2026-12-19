@@ -78,8 +78,10 @@ exclude  = <'\\'> operand shift*
 (* a date, a series or a set of dates *)
 operand  = date | <'{'> expr (<','> expr)* <'}'>
 
-(* [a : step : b], every day without a step; "]" at the start or "[" at the end leaves that endpoint out *)
-series   = (closed-start | open-start) endpoint <':'> (period <':'> endpoint? | endpoint) (closed-end | open-end)
+(* [a : step : b], every day without a step; "]" at the start or "[" at the end leaves that endpoint out; a step in
+   business days may name its calendar: [a : 1B ON cal : b] *)
+series   = (closed-start | open-start) endpoint <':'> (step <':'> endpoint? | endpoint) (closed-end | open-end)
+step     = period on?
 (* an endpoint is one date, so it can't be a series *)
 endpoint = single-date shift*
 closed-start = <'['>

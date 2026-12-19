@@ -104,17 +104,23 @@ static int fixed(RuleParse *parse, long year, long month, long day, int *date) {
     return 0;
 }
 
-/* a series date; an error if the step isn't positive */
-static int series(RuleParse *parse, Date *date, int start_out, Expr *first, Period step, Expr *last, int end_out) {
+/* a series date; an error if the step isn't positive, or if it has a calendar (ON) but isn't in business days */
+static int series(RuleParse *parse, Date *date, int start_out, Expr *first, Period step, Calendar *on, Expr *last,
+                  int end_out) {
     if (step.months <= 0 && step.days <= 0 && step.business <= 0 && step.fixing <= 0) {
         snprintf(parse->base.error, parse->base.size, "step must be positive");
+        return -1;
+    }
+    if (on && (step.business <= 0 || step.months || step.days || step.fixing)) {
+        snprintf(parse->base.error, parse->base.size, "ON in a step needs business days (B)");
         return -1;
     }
     if (!last && end_out) {
         snprintf(parse->base.error, parse->base.size, "an open series ends with ]");
         return -1;
     }
-    *date = (Date) { .kind = D_SERIES, .first = first, .last = last, .step = step, .start_out = start_out, .end_out = end_out };
+    *date = (Date) { .kind = D_SERIES, .on = on, .first = first, .last = last, .step = step, .start_out = start_out,
+                     .end_out = end_out };
     return 0;
 }
 
@@ -426,12 +432,12 @@ moves: %empty                           { $$ = NULL; }
      ;
 
 /* [a : step : b], every day without a step; "]" at the start or "[" at the end leaves that endpoint out */
-series: start_out endpoint ':' period ':' endpoint end_out
-                                        { if (series(parse, &$$, $1, $2, $4, $6, $7)) YYERROR; }
-      | start_out endpoint ':' period ':' end_out    /* an open series [SPOT : 1Q : ] */
-                                        { if (series(parse, &$$, $1, $2, $4, NULL, $6)) YYERROR; }
+series: start_out endpoint ':' period on_opt ':' endpoint end_out   /* [a : 1B ON cal : b] */
+                                        { if (series(parse, &$$, $1, $2, $4, $5, $7, $8)) YYERROR; }
+      | start_out endpoint ':' period on_opt ':' end_out    /* an open series [SPOT : 1Q : ] */
+                                        { if (series(parse, &$$, $1, $2, $4, $5, NULL, $7)) YYERROR; }
       | start_out endpoint ':' endpoint end_out
-                                        { if (series(parse, &$$, $1, $2, (Period) { 0, 1, 0, 0 }, $4, $5)) YYERROR; }
+                                        { if (series(parse, &$$, $1, $2, (Period) { 0, 1, 0, 0 }, NULL, $4, $5)) YYERROR; }
       ;
 
 /* an endpoint is one date, so it can't be a series */

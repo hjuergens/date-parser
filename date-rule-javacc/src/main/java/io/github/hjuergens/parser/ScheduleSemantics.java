@@ -882,8 +882,15 @@ public final class ScheduleSemantics {
         }
     }
 
-    /** business days; which days these are depends on the market, so they are only applied by plus(…, market) */
-    public record BusinessDays(int count) implements TemporalAmount {
+    /**
+     * business days; which days these are depends on the market, so they are only applied by plus(…, market); a series
+     * step may bring its own market (on: [a : 1B ON cal : b] in rule files), null for the market of the context
+     */
+    public record BusinessDays(int count, java.util.function.Function<Context, Market> on) implements TemporalAmount {
+
+        public BusinessDays(int count) {
+            this(count, null);
+        }
 
         @Override
         public long get(TemporalUnit unit) {
@@ -992,7 +999,7 @@ public final class ScheduleSemantics {
     /** start + k * step */
     private static LocalDate nth(LocalDate start, TemporalAmount step, int k, Context context) {
         if (step instanceof BusinessDays days) {
-            return plusBusinessDays(start, k * days.count(), context.market());
+            return plusBusinessDays(start, k * days.count(), days.on() == null ? context.market() : days.on().apply(context));
         }
         if (step instanceof FixingDays days) {
             return plusBusinessDays(start, k * days.count(), context.fixing());

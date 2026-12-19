@@ -83,8 +83,9 @@ expr: date shift*
 ?date: single_date
      | series                              -> element
 
-// [a : step : b]; "]" at the start or "[" at the end leaves that endpoint out
-series: start_bracket endpoint ":" period ":" [endpoint] end_bracket
+// [a : step : b]; "]" at the start or "[" at the end leaves that endpoint out; a step in business days may name its
+// calendar: [a : 1B ON cal : b]
+series: start_bracket endpoint ":" period [on] ":" [endpoint] end_bracket
       | start_bracket endpoint ":" endpoint end_bracket -> series_every_day
 endpoint: single_date shift*
 start_bracket: "[" -> start_in

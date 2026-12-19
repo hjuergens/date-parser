@@ -94,7 +94,7 @@ typedef enum { D_BASE, D_TOM, D_SPOT, D_FIXED, D_ANNUAL, D_EVENT, D_SERIES } Dat
 typedef struct {
     DateKind kind;
     const char *pair;      /* D_SPOT, may be NULL */
-    Calendar *on;          /* rule files: SPOT ... ON ... */
+    Calendar *on;          /* rule files: SPOT ... ON ...; D_SERIES: the calendar of a step in business days */
     int fixed;             /* D_FIXED */
     Annual annual;
     const char *event;

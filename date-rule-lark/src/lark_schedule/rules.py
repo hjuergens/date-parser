@@ -50,6 +50,16 @@ class RuleTransformer(Rules):
     def if_clause(self, condition, *shifts):
         return IfClause(condition, shifts)
 
+    # [a : 1B ON cal : b]: the step's business days on the calendar of ON
+    def series(self, start_out, first, step, on, last, end_out):
+        if on is not None and not step.business:
+            raise ValueError("ON in a step needs business days (B)")
+        step_market = None if on is None else (lambda c: catalog.market(on, c))
+        return super().series(start_out, first, step, last, end_out, step_market)
+
+    def series_every_day(self, start_out, first, last, end_out):
+        return super().series(start_out, first, None, last, end_out)
+
     def expr(self, start, *shifts):
         return catalog.shifted(start, shifts)
 

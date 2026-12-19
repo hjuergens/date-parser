@@ -289,11 +289,12 @@ moves ::=                               {: RESULT = new ArrayList<>(); :}
         | moves:list move:m             {: list.add(m); RESULT = list; :}
         ;
 
-/* [a : step : b], every day without a step; "]" at the start or "[" at the end leaves that endpoint out */
-series ::= start_out:s endpoint:first COLON period:step COLON endpoint:last end_out:e
-                {: RESULT = ScheduleSemantics.series(first, step, last, s, e); :}
-         | start_out:s endpoint:first COLON period:step COLON end_out:e   /* an open series [SPOT : 1Q : ] */
-                {: RESULT = ScheduleSemantics.series(first, step, null, s, e); :}
+/* [a : step : b], every day without a step; "]" at the start or "[" at the end leaves that endpoint out; a step in
+   business days may name its calendar: [a : 1B ON cal : b] */
+series ::= start_out:s endpoint:first COLON period:step on_opt:c COLON endpoint:last end_out:e
+                {: RESULT = ScheduleSemantics.series(first, RuleCatalog.step(step, c), last, s, e); :}
+         | start_out:s endpoint:first COLON period:step on_opt:c COLON end_out:e   /* an open series [SPOT : 1Q : ] */
+                {: RESULT = ScheduleSemantics.series(first, RuleCatalog.step(step, c), null, s, e); :}
          | start_out:s endpoint:first COLON endpoint:last end_out:e
                 {: RESULT = ScheduleSemantics.series(first, null, last, s, e); :}
          ;

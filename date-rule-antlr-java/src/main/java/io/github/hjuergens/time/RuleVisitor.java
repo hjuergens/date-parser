@@ -165,8 +165,19 @@ public final class RuleVisitor extends RuleFileBaseVisitor<Object> {
 
     @Override
     public Object visitSeries(RuleFileParser.SeriesContext ctx) {
-        return ScheduleSemantics.series(value(ctx.first), value(ctx.step), value(ctx.last),
+        return ScheduleSemantics.series(value(ctx.first), step(value(ctx.step), on(ctx.on())), value(ctx.last),
                 ctx.left.getText().equals("]"), ctx.right.getText().equals("["));
+    }
+
+    /** the step of a series; ON gives its business days a calendar of their own */
+    private static TemporalAmount step(TemporalAmount step, CalendarSpec on) {
+        if (on == null) {
+            return step;
+        }
+        if (!(step instanceof ScheduleSemantics.BusinessDays days)) {
+            throw new IllegalArgumentException("ON in a step needs business days (B)");
+        }
+        return new ScheduleSemantics.BusinessDays(days.count(), context -> RuleCatalog.market(on, context, null));
     }
 
     @Override

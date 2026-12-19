@@ -74,14 +74,14 @@ class Rules(DateScheduleVisitor):
     def visitSeriesDate(self, ctx):
         return self.visit(ctx.series())
 
-    def visitSeries(self, ctx):
+    def visitSeries(self, ctx, step_market=None):
         step = self.visit(ctx.step) if ctx.step else semantics.period(1, "D")
         if not step.is_positive():
             raise ValueError(f"step must be positive: {step}")
         if ctx.last is None and ctx.right.text == "[":
             raise ValueError("an open series ends with ]")
         return semantics.series_date(self.visit(ctx.first), step, ctx.last and self.visit(ctx.last),
-                                     ctx.left.text == "]", ctx.right.text == "[")
+                                     ctx.left.text == "]", ctx.right.text == "[", step_market)
 
     def visitSingle(self, ctx):
         return self.visit(ctx.singleDate())

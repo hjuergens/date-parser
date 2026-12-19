@@ -239,6 +239,12 @@ public final class ScheduleSemantics {
      * is an open series [first : step : ], only under a pick, which sets how many elements it yields
      */
     public static Expr series(Expr first, TemporalAmount step, Expr last, boolean startOut, boolean endOut) {
+        return series(first, step, null, last, startOut, endOut);
+    }
+
+    /** ... stepping by the market stepMarket gives, if any: [a : 1B ON cal : b] in rule files */
+    public static Expr series(Expr first, TemporalAmount step, java.util.function.Function<Context, Market> stepMarket,
+                              Expr last, boolean startOut, boolean endOut) {
         TemporalAmount every = step == null ? Period.ofDays(1) : step;
         if (!isPositive(every)) {
             throw new IllegalArgumentException("step must be positive: " + every);
@@ -247,13 +253,15 @@ public final class ScheduleSemantics {
             throw new IllegalArgumentException("an open series ends with ]");
         }
         return context -> take(context, c -> {
+            Context s = stepMarket == null ? c
+                    : new Context(c.base(), stepMarket.apply(c), c.events(), c.fixing(), c.bindings(), c.cursor(), c.limit());
             if (last != null) {   // one range per occurrence: [@E - 3D : @E + 1D]
                 List<LocalDate> firsts = values(first, c), lasts = values(last, c);
                 if (firsts.size() > 1 && firsts.size() == lasts.size()) {
                     java.util.TreeSet<LocalDate> dates = new java.util.TreeSet<>();
                     for (int i = 0; i < firsts.size(); i++) {
                         LocalDate a = firsts.get(i), b = lasts.get(i);
-                        range(a, every, b, c).stream()
+                        range(a, every, b, s).stream()
                                 .filter(date -> !(startOut && !date.isAfter(a) || endOut && !date.isBefore(b)))
                                 .forEach(dates::add);
                     }
@@ -267,7 +275,7 @@ public final class ScheduleSemantics {
                 }
                 List<LocalDate> dates = new ArrayList<>();
                 for (int k = 0; k < c.limit(); k++) {
-                    LocalDate date = nth(start, every, k, c);
+                    LocalDate date = nth(start, every, k, s);
                     if (!(startOut && !date.isAfter(start))) {
                         dates.add(date);
                     }
@@ -275,7 +283,7 @@ public final class ScheduleSemantics {
                 return dates;
             }
             LocalDate end = single(last, c);
-            return range(start, every, end, c).stream()
+            return range(start, every, end, s).stream()
                     .filter(date -> !(startOut && !date.isAfter(start) || endOut && !date.isBefore(end))).toList();
         });
     }

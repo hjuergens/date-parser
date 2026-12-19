@@ -318,7 +318,9 @@ public final class RuleFiles {
 
     private Expr series(PSeries node) {
         ASeries series = (ASeries) node;
-        TemporalAmount step = series.getStep() == null ? null : period(((AStep) series.getStep()).getPeriod());
+        AStep given = (AStep) series.getStep();
+        TemporalAmount step = given == null ? null
+                : RuleCatalog.step(period(given.getPeriod()), on(given.getOn()));
         return ScheduleSemantics.series(endpoint(series.getFirst()), step,
                 series.getLast() == null ? null : endpoint(series.getLast()),
                 series.getStartBracket() instanceof AOpenStartBracket, series.getEndBracket() instanceof AOpenEndBracket);

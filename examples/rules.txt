@@ -184,6 +184,28 @@ rule us.thanksgiving for thanksgiving in country:US = 4 THU NOV;
 [2025-01-30] T + 6M ENDEND ON country:US > MODFOLLOWING ON country:US => 2025-07-30
 [2025-01-30] T + 1M ENDEND ON country:US > MODFOLLOWING ON country:US + 1M ENDEND ON country:US > MODFOLLOWING ON country:US + 1M ENDEND ON country:US > MODFOLLOWING ON country:US + 1M ENDEND ON country:US > MODFOLLOWING ON country:US + 1M ENDEND ON country:US > MODFOLLOWING ON country:US + 1M ENDEND ON country:US > MODFOLLOWING ON country:US => 2025-07-31
 
+# interest rate swaps: the period dates are whole numbers of months from the effective date (a range), each rolled
+# modified following on the leg's calendar. A EURIBOR leg (2 years, quarterly, from the spot date of a trade on
+# 2027-03-25): the rate of a period is fixed two TARGET2 days before its adjusted start. A SOFR leg (2 years, annual):
+# payment two business days after each adjusted period end; a daily rate is looked back two fixing days. The fixing
+# days of a whole period are not written yet: a range steps in business days only without a calendar (no ": 1B ON")
+rule target2.new_years_day for new_years_day in settlement_system:TARGET2 = 1 JAN;
+rule target2.good_friday for good_friday in settlement_system:TARGET2 = EASTER - 2D;
+rule target2.easter_monday for easter_monday in settlement_system:TARGET2 = EASTER + 1D;
+rule target2.labour_day for labour_day in settlement_system:TARGET2 = 1 MAY;
+rule target2.christmas_day for christmas_day in settlement_system:TARGET2 = 25 DEC;
+rule target2.boxing_day for boxing_day in settlement_system:TARGET2 = 26 DEC;
+rule us_bond.independence_day for independence_day in segment:US_BOND = 4 JUL {SAT - 1D, SUN + 1D};
+rule us_bond.thanksgiving for thanksgiving in segment:US_BOND = 4 THU NOV;
+calendar sofr_fixing = segment:US_BOND;
+[2027-03-25] T + 2B ON settlement_system:TARGET2 => 2027-03-31
+[2027-03-31] [T : 3M : T + 2Y] > MODFOLLOWING ON settlement_system:TARGET2 => 2027-03-31, 2027-06-30, 2027-09-30, 2027-12-31, 2028-03-31, 2028-06-30, 2028-09-29, 2028-12-29, 2029-03-29
+[2027-03-31] [T : 3M : T + 2Y - 3M] > MODFOLLOWING ON settlement_system:TARGET2 - 2B ON settlement_system:TARGET2 => 2027-03-25, 2027-06-28, 2027-09-28, 2027-12-29, 2028-03-29, 2028-06-28, 2028-09-27, 2028-12-27
+[2027-06-30] [T : 1Y : T + 2Y] > MODFOLLOWING ON sofr_fixing => 2027-06-30, 2028-06-30, 2029-06-29
+[2027-06-30] [T + 1Y : 1Y : T + 2Y] > MODFOLLOWING ON sofr_fixing + 2B ON sofr_fixing => 2028-07-05, 2029-07-03
+[2027-11-29] T - 2B ON sofr_fixing => 2027-11-24
+[2027-11-26] T - 2B ON sofr_fixing => 2027-11-23
+
 # COMEX gold futures: the last trading day is the third last business day of the delivery month; delivery runs from
 # its first to its last business day
 rule xcme.good_friday for good_friday in exchange:XCME = EASTER - 2D;

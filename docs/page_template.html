@@ -523,6 +523,30 @@ rule sa.eid_al_fitr for eid_al_fitr in country:SA
     </ul>
   </section>
 
+  <section aria-labelledby="mcp">
+    <h2 id="mcp">For AI assistants: the MCP server</h2>
+    <p class="lead">
+      <a href="{{REPO}}date-rule-mcp/README.md">date-rule-mcp</a> puts the Peggy parser behind the
+      <a href="https://modelcontextprotocol.io/">Model Context Protocol</a>, so an assistant such as Claude Code can evaluate
+      schedules and check rule files while it writes them, instead of guessing dates. It speaks MCP over stdio and holds no data:
+      the client passes the rule-file text, and without it only weekends are non-business days.
+    </p>
+    <ul class="lessons">
+      <li><strong><code>evaluate_schedule</code></strong>
+        <p>A schedule and a base date, optionally rules and a scope, give the dates:
+          <code>T &gt; NEAREST ON country:US</code> with base 2026-11-26 and the Thanksgiving rule gives 2026-11-25.</p></li>
+      <li><strong><code>check_syntax</code></strong>
+        <p>Whether a text parses as a schedule or a rule file, with the message, line and column of an error. A rule file is
+          also checked as a whole: overlapping versions, unknown or cyclic references.</p></li>
+      <li><strong><code>rule_dates</code></strong>
+        <p>The dates of one rule in a year, with the kind of day and the scenario of <code>ONE OF</code> alternatives.</p></li>
+    </ul>
+    <pre><code>cd date-parser/date-rule-mcp &amp;&amp; npm ci
+claude mcp add date-rule -- node "$PWD/server.mjs"   <span class="c"># or the same command in any MCP client</span></code></pre>
+    <p><code>npm run build</code> bundles it into one file without runtime dependencies (<code>dist/server.mjs</code>, Node 20 or later),
+      ready to be published as an npm package.</p>
+  </section>
+
   <section aria-labelledby="run">
     <h2 id="run">Run it yourself</h2>
     <p class="lead">You need JDK 17 and Maven 3.9. Bison is optional: without it the Bison module builds empty. The Peggy module downloads its own Node.js.

@@ -257,15 +257,15 @@
         <tr><th>Schedule</th><th>Result</th><th>Use case</th></tr>
       </thead>
       <tbody>
-        <tr><td>2015-06-09</td><td>2015-06-09: one date in ISO notation</td><td>a fixed settlement date taken from a confirmation</td></tr>
-        <tr><td>09.06.2015 + 3M</td><td>2015-09-09: German notation, plus three months</td><td>the maturity of a three-month deposit traded on 9 June</td></tr>
-        <tr><td>06/09/2015 + 1W - 2D</td><td>2015-06-14: US notation; one week on, then two days back, left to right</td><td>a date typed as in a US confirmation and adjusted step by step</td></tr>
-        <tr><td>2015-06-09, 1.1.2000 + 1Y</td><td>2015-06-09, 2001-01-01: a list, each item evaluated on its own</td><td>unrelated dates in one field, such as the repayments of an irregular loan</td></tr>
-        <tr><td>[2015-01-15 : 1Q : 2015-12-31]</td><td>2015-01-15, -04-15, -07-15, -10-15: a range with a step; the end is a bound, not a date</td><td>the quarterly coupon dates of a bond</td></tr>
-        <tr><td>[2026-01-01 : 3M : 2026-12-31] &gt; EOQ &gt; 3RD WED IN MONTH</td><td>2026-03-18, -06-17, -09-16, -12-16: the shifts apply to each element</td><td>the IMM dates of a year, for a futures roll calendar</td></tr>
-        <tr><td>2015-06-12 + 1B</td><td>2015-06-15: Friday plus one business day skips the weekend</td><td>next-day settlement (T+1)</td></tr>
-        <tr><td>2015-06-09 + 3M &gt; IMM</td><td>2015-09-16: three months on, then the next IMM date</td><td>the maturity of an IMM-dated three-month FX forward or FRA</td></tr>
-        <tr><td>2015-06-12 &gt; SPOT USDCAD</td><td>2015-06-15: USD/CAD settles one business day after the trade</td><td>the value date of an FX spot trade</td></tr>
+        <tr><td>2027-06-08</td><td>2027-06-08: one date in ISO notation</td><td>a fixed settlement date taken from a confirmation</td></tr>
+        <tr><td>08.06.2027 + 3M</td><td>2027-09-08: German notation, plus three months</td><td>the maturity of a three-month deposit traded on 8 June</td></tr>
+        <tr><td>06/08/2027 + 1W - 2D</td><td>2027-06-13: US notation; one week on, then two days back, left to right</td><td>a date typed as in a US confirmation and adjusted step by step</td></tr>
+        <tr><td>2027-06-08, 1.1.2030 + 1Y</td><td>2027-06-08, 2031-01-01: a list, each item evaluated on its own</td><td>unrelated dates in one field, such as the repayments of an irregular loan</td></tr>
+        <tr><td>[2027-01-15 : 1Q : 2027-12-31]</td><td>2027-01-15, -04-15, -07-15, -10-15: a range with a step; the end is a bound, not a date</td><td>the quarterly coupon dates of a bond</td></tr>
+        <tr><td>[2027-01-01 : 3M : 2027-12-31] &gt; EOQ &gt; 3RD WED IN MONTH</td><td>2027-03-17, -06-16, -09-15, -12-15: the shifts apply to each element</td><td>the IMM dates of a year, for a futures roll calendar</td></tr>
+        <tr><td>2027-06-11 + 1B</td><td>2027-06-14: Friday plus one business day skips the weekend</td><td>next-day settlement (T+1)</td></tr>
+        <tr><td>2027-06-08 + 3M &gt; IMM</td><td>2027-09-15: three months on, then the next IMM date</td><td>the maturity of an IMM-dated three-month FX forward or FRA</td></tr>
+        <tr><td>2027-06-11 &gt; SPOT USDCAD</td><td>2027-06-14: USD/CAD settles one business day after the trade</td><td>the value date of an FX spot trade</td></tr>
         <tr><td>T + 2B</td><td>two business days after the base date <code>T</code>, in the market of the evaluation</td><td>one rule for every trade date: the same text gives each day's settlement date</td></tr>
         <tr><td>24 DEC IF MON TUE WED THU</td><td>Christmas Eve when it falls on Monday to Thursday, otherwise no date</td><td>an exchange that closes early on 24 December only on those weekdays</td></tr>
         <tr><td>1 SHAWWAL, 1 ZHENGYUE</td><td>Eid al-Fitr and Chinese New Year in the year of <code>T</code></td><td>holidays from the Hijri and Chinese calendars in a Gulf or Asian market calendar</td></tr>
@@ -339,7 +339,7 @@ ORDINAL  = NUM ("ST" | "ND" | "RD" | "TH") .  <span class="c">(* 3RD, one token 
     <p class="note">
       Every decision is LL(1): after the first number, the separator selects the notation; after a complete date,
       <code>+</code> or <code>-</code> starts a period. Periods follow <code>java.time</code>: months first, with the day clamped
-      to the end of the month (<code>2016-01-31 + 1M</code> is <code>2016-02-29</code>), then days.
+      to the end of the month (<code>2028-01-31 + 1M</code> is <code>2028-02-29</code>), then days.
       <code>B</code> counts business days, Monday to Friday.
       <code>&gt; IMM</code> moves to the next IMM date strictly after the date: the third Wednesday of March, June, September or December.
       <code>&gt; SPOT</code> moves to the FX spot date: <code>+ 1B</code> for USD against CAD, TRY, PHP or RUB, <code>+ 2B</code> for every other pair
@@ -381,7 +381,7 @@ ORDINAL  = NUM ("ST" | "ND" | "RD" | "TH") .  <span class="c">(* 3RD, one token 
         <div><label for="play-market">Market</label><select id="play-market"><option value="">Saturdays and Sundays only</option></select></div>
       </div>
       <ul class="chips" aria-label="Examples">
-        <li><button type="button" data-input="2015-06-09 + 3M, 09.06.2015, [2015-01-15 : 1Q : 2015-12-31]">notations and a range</button></li>
+        <li><button type="button" data-input="2027-06-08 + 3M, 08.06.2027, [2027-01-15 : 1Q : 2027-12-31]">notations and a range</button></li>
         <li><button type="button" data-input="T + 2B, TOM, SPOT EURUSD, SPOT USDCAD" data-market="XNYS">business days and spot</button></li>
         <li><button type="button" data-input="T &gt; IMM, TOM &gt; IMM, SPOT &gt; IMM, SPOT - 1D &gt; IMM">next IMM date</button></li>
         <li><button type="button" data-input="4 JUL {SAT - 1D, SUN + 1D}, 4 THU NOV, 25 DEC {SAT - 1D, SUN + 1D}">US holidays</button></li>
@@ -390,8 +390,8 @@ ORDINAL  = NUM ("ST" | "ND" | "RD" | "TH") .  <span class="c">(* 3RD, one token 
         <li><button type="button" data-input="T &gt; NEXT 3RD FRI, T &gt; NEXT 7TH {MON, FRI}, SPOT &gt; NEXT 2ND IMM, SPOT &gt; EOQ &gt; IMM">ordinals, sets and quarters</button></li>
         <li><button type="button" data-input="T &gt; 3RD WED IN MONTH, T &gt; 5TH BD IN MONTH, T &gt; 2ND LAST BD IN MONTH, T &gt; EOW" data-market="XNYS">selection in a period</button></li>
         <li><button type="button" data-input="12 MAY - 1D &gt; NEXT SAT + 20D &gt; PRECEDING" data-market="XFED">US employment report</button></li>
-        <li><button type="button" data-input="@FOMC + 1B" data-base="2025-01-01" data-market="XNYS">after each FOMC decision</button></li>
-        <li><button type="button" data-input="2015-06-09 + 3X">a syntax error</button></li>
+        <li><button type="button" data-input="@THANKSGIVING + 1D" data-base="2027-01-01" data-market="XNYS">the day after Thanksgiving</button></li>
+        <li><button type="button" data-input="2027-06-08 + 3X">a syntax error</button></li>
       </ul>
       <div class="play-out" id="play-out" aria-live="polite"><p class="play-status">Loading the parser …</p></div>
     </div>
@@ -534,7 +534,7 @@ rule sa.eid_al_fitr for eid_al_fitr in country:SA
     <ul class="lessons">
       <li><strong><code>evaluate_schedule</code></strong>
         <p>A schedule and a base date, optionally rules and a scope, give the dates:
-          <code>T &gt; NEAREST ON country:US</code> with base 2026-11-26 and the Thanksgiving rule gives 2026-11-25.</p></li>
+          <code>T &gt; NEAREST ON country:US</code> with base 2027-11-25 and the Thanksgiving rule gives 2027-11-24.</p></li>
       <li><strong><code>check_syntax</code></strong>
         <p>Whether a text parses as a schedule or a rule file, with the message, line and column of an error. A rule file is
           also checked as a whole: overlapping versions, unknown or cyclic references.</p></li>

@@ -99,7 +99,7 @@ TOOLS = [
          snippet=lambda f: between(f, r"^// shifts are applied", r"^// NEXT \{MON, FRI\}"),
          values="Pairs copied into a syntax tree (<code>ast.rs</code>), which a separate interpreter evaluates",
          errors="<code>pest::error::Error</code> with the expected rules; evaluation returns a <code>Result</code>",
-         pitfall="Without a <code>WHITESPACE</code> rule <code>~</code> skips nothing; with one it skips everywhere, also inside <code>2015-06-09</code> unless the token is atomic, so whitespace is an explicit silent rule <code>ws</code>, as <code>_</code> in Peggy."),
+         pitfall="Without a <code>WHITESPACE</code> rule <code>~</code> skips nothing; with one it skips everywhere, also inside <code>2027-06-08</code> unless the token is atomic, so whitespace is an explicit silent rule <code>ws</code>, as <code>_</code> in Peggy."),
     dict(id="lark", name="Lark", kind="Earley and LALR(1), one grammar", lang="Python",
          file="date-rule-lark/src/lark_schedule/schedule.lark",
          snippet=lambda f: between(f, r"^// shifts are applied", r"^NUM:"),

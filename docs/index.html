@@ -2070,15 +2070,26 @@ claude mcp add date-rule -- node "$PWD/server.mjs"   <span class="c"># or the sa
 
   <section aria-labelledby="run">
     <h2 id="run">Run it yourself</h2>
-    <p class="lead">You need JDK 17 and Maven 3.9. Bison is optional: without it the Bison module builds empty. The Peggy module downloads its own Node.js.
-      The C module needs a compiler, Flex and Bison, or Docker; the Rust module needs Cargo.</p>
+    <p class="lead">One command builds and tests all 13 implementations: <a href="https://mise.jdx.dev/">mise</a> installs the
+      pinned toolchains (JDK 17, Maven, Node, Python with uv, Rust, Go) and runs one task per build tool. Each module builds with its own
+      native tool; Maven builds only the Java, Scala and Clojure modules. Bison, Flex, a C compiler and SWIG are optional: without them the
+      Bison and C modules are skipped, and the dev container has them all.</p>
     <pre><code>git clone https://github.com/hjuergens/date-parser.git
 cd date-parser
-mvn clean verify                      <span class="c"># all modules</span>
-mvn -pl date-rule-coco test           <span class="c"># one module</span>
-docker build -t date-rule-flex-bison date-rule-flex-bison
-docker run --rm -v "$PWD:/work" -w /work/date-rule-flex-bison date-rule-flex-bison make test   <span class="c"># C</span>
-cargo test --manifest-path date-rule-pest/Cargo.toml   <span class="c"># Rust</span></code></pre>
+mise install                          <span class="c"># the toolchains of mise.toml</span>
+mise run test                         <span class="c"># everything, the tasks in parallel</span></code></pre>
+    <table class="examples examples3">
+      <thead><tr><th>Task</th><th>Build tool</th><th>Modules</th></tr></thead>
+      <tbody>
+        <tr><td>test:jvm</td><td>Maven</td><td>ANTLR (Java), Scala combinators, Coco/R, JavaCC, SableCC, JFlex + CUP, Bison (Java), instaparse</td></tr>
+        <tr><td>test:peg<br>test:mcp</td><td>npm</td><td>Peggy and the MCP server</td></tr>
+        <tr><td>test:pest</td><td>Cargo</td><td>pest</td></tr>
+        <tr><td>test:lark<br>test:antlr-python</td><td>uv</td><td>Lark, ANTLR (Python)</td></tr>
+        <tr><td>test:flex-bison<br>test:flex-bison-go</td><td>make</td><td>Flex + Bison (C), and from Go through SWIG</td></tr>
+      </tbody>
+    </table>
+    <pre><code>mise run test:lark                    <span class="c"># one task</span>
+mvn -pl date-rule-coco test           <span class="c"># one JVM module, directly with Maven</span></code></pre>
   </section>
 </main>
 

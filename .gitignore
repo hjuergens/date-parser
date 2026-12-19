@@ -63,3 +63,7 @@ build.log
 
 # local imports, not part of the repository
 /import/
+
+# secrets: npm token, local environment
+.npmrc
+.env

@@ -1,7 +1,7 @@
 # A guide to the schedule language
 
 This guide introduces the date language of this project step by step. The complete grammar is the EBNF in the
-[README](README.md#shared-example-schedule); the spec file [examples/schedule.txt](../examples/schedule.txt) holds 537
+[README](README.md#shared-example-schedule); the spec file [examples/schedule.txt](../examples/schedule.txt) holds 579
 cases with their expected dates. All thirteen implementations pass all of them, so none of them is a subset: any of
 them can serve as a reference, and the ANTLR grammar [DateSchedule.g4](../date-rule-antlr-java/src/main/antlr4/io/github/hjuergens/time/DateSchedule.g4)
 is the one with the most comments.
@@ -13,6 +13,35 @@ The market only says which days are business days (Saturdays, Sundays and its ho
 different dates for a different `T` or a different market.
 
 All examples below are evaluated with `T` = Monday 2026-11-02 in the market XNYS (New York Stock Exchange holidays).
+
+## What kind of language this is
+
+The schedule language is a **domain-specific language** (DSL): a small language for one narrow set of tasks, here the
+dates of financial contracts (settlement, rolls, fixings, coupon and swap schedules, holidays), in contrast to a
+general-purpose language such as Java or Python. In the terms of the usual classification (see for example
+[EDUCBA: Domain-Specific Languages](https://www.educba.com/domain-specific-languages/)) it is:
+
+- **External, not internal.** An internal (embedded) DSL lives inside a host language and borrows its syntax, like a
+  Java builder `date.plusBusinessDays(2, target2)`. This one has its own syntax, `T + 2B ON settlement_system:TARGET2`,
+  and needs a parser of its own. That is what the project is about: the same external DSL parsed thirteen times, with
+  parser generators (ANTLR, Bison/YACC, JavaCC, CUP, SableCC, Coco/R), PEG tools (Peggy, pest), Lark, instaparse and
+  parser combinators.
+- **Declarative.** A rule says which dates it means, not how to compute them: `[T : 3M : T + 2Y] > MODFOLLOWING ON
+  settlement_system:TARGET2` is the period dates of a swap leg. The evaluator decides how to get there.
+- **In two layers.** The schedule language gives dates; rule files declare holidays and calendars around it (`rule …
+  = 3 MON JAN`, `calendar sofr_fixing = segment:US_BOND`), so that `ON` can name a calendar.
+
+What a DSL is meant to give, and how this project tests it:
+
+| Promise | Here |
+|---|---|
+| Concise and expressive for the domain | one line per convention, close to the wording of a confirmation (Following, Modified Following, IMM, spot) |
+| Readable for domain experts | the rule is the specification; no code around it |
+| Fewer errors | one shared set of cases ([examples/](../examples/)) that every implementation must pass |
+| Its own tools | thirteen parsers, a browser playground on the site, an MCP server for AI assistants |
+
+The price of an external DSL is the tooling it needs: every parser, evaluator and editor has to be built and
+maintained. Thirteen implementations make that cost visible, and the shared cases keep them in step.
 
 ## Learning path
 

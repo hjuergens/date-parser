@@ -4,7 +4,9 @@
 
 The same date-schedule language implemented with **ANTLR 4 (Java and Python targets), JavaCC, GNU Bison (Java and C, with Flex),
 JFlex + CUP, SableCC, Coco/R, Peggy (PEG), pest (PEG, Rust), Lark (Earley and LALR), instaparse (GLL, Clojure) and Scala parser
-combinators**, all tested against one shared set of cases. It is a hands-on comparison of LL, LALR, Earley, GLL, PEG and combinator
+combinators**, all tested against one shared set of cases. The language is an external, declarative domain-specific
+language (DSL) for the dates of financial contracts ([what kind of language](docs/GUIDE.md#what-kind-of-language-this-is)).
+It is a hands-on comparison of LL, LALR, Earley, GLL, PEG and combinator
 parsing in Java, Scala, JavaScript, Rust, Python, Clojure and C.
 
 **One command builds and tests everything:** `mise install && mise run test` ([mise.toml](mise.toml)). Each module builds

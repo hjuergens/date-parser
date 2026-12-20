@@ -122,7 +122,11 @@ public final class ScheduleEvaluator {
     /** [a : step : b]: a date with several values, the shifts after it apply to each element */
     static ScheduleSemantics.Expr series(PSeries node) {
         ASeries series = (ASeries) node;
-        TemporalAmount step = series.getStep() == null ? null : period(((AStep) series.getStep()).getPeriod());
+        AStep given = (AStep) series.getStep();
+        TemporalAmount step = given == null ? null : period(given.getPeriod());
+        if (given != null && given.getMinus() != null) {   // -3M: counts back from the first endpoint
+            step = ScheduleSemantics.negated(step);
+        }
         if (step == null && series.getLast() == null) {
             throw new IllegalArgumentException("a series needs an end or a step");
         }

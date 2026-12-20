@@ -120,6 +120,8 @@ def series_date(first, step, last, start_out, end_out, step_market=None):
             return series(single(first, c), step, single(last, c), start_out, end_out, market, c.fixing)
         if c.limit is None:
             raise ValueError("an open series needs a pick in front of the item")
+        if step.direction() < 0:
+            raise ValueError("an open series needs a positive step")
         start = single(first, c)
         return [d for d in (plus(start, step.times(k), 1, market, c.fixing) for k in range(c.limit))
                 if not (start_out and d <= start)]
@@ -204,8 +206,12 @@ class Period:
     def times(self, k):
         return Period(k * self.months, k * self.days, k * self.business, k * self.fixing)
 
-    def is_positive(self):
-        return self.months > 0 or self.days > 0 or self.business > 0 or self.fixing > 0
+    def is_zero(self):
+        return self.months == 0 and self.days == 0 and self.business == 0 and self.fixing == 0
+
+    def direction(self):
+        """-1 for a negative step, which counts back from the first endpoint (a swap schedule from its maturity)"""
+        return -1 if self.months + self.days + self.business + self.fixing < 0 else 1
 
 
 def period(count, unit):
@@ -252,18 +258,26 @@ def next_imm(d):
 
 
 def expand(first, step, last, market, fixing=WEEKENDS):
-    """first + k * step for k = 0, 1, ... while not after last"""
-    dates = []
+    """first + k * step for k = 0, 1, ... while not past last (in the direction of the step), in ascending order"""
+    dates, sign = [], step.direction()
     for k in itertools.count():
         d = plus(first, step.times(k), 1, market, fixing)
-        if d > last:
-            return dates
+        if d > last if sign > 0 else d < last:
+            return dates if sign > 0 else dates[::-1]
         dates.append(d)
 
 
+def outside(d, start, end, start_out, end_out, sign):
+    """whether "]" at the start or "[" at the end leaves d out; start and end in the direction of the step"""
+    def cmp(a, b):
+        return sign * ((a > b) - (a < b))
+    return start_out and cmp(d, start) <= 0 or end_out and cmp(d, end) >= 0
+
+
 def series(first, step, last, start_out, end_out, market, fixing=WEEKENDS):
-    """[first : step : last]: first + k * step while not after last; start_out and end_out leave out an endpoint"""
-    return [d for d in expand(first, step, last, market, fixing) if not (start_out and d <= first or end_out and d >= last)]
+    """[first : step : last]: first + k * step while not past last; start_out and end_out leave out an endpoint"""
+    sign = step.direction()
+    return [d for d in expand(first, step, last, market, fixing) if not outside(d, first, last, start_out, end_out, sign)]
 
 
 def previous_imm(d):

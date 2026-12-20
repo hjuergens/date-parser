@@ -320,7 +320,8 @@ public final class RuleFiles {
         ASeries series = (ASeries) node;
         AStep given = (AStep) series.getStep();
         TemporalAmount step = given == null ? null
-                : RuleCatalog.step(period(given.getPeriod()), on(given.getOn()));
+                : RuleCatalog.step(given.getMinus() == null ? period(given.getPeriod())   // -3M: counts back from first
+                        : ScheduleSemantics.negated(period(given.getPeriod())), on(given.getOn()));
         return ScheduleSemantics.series(endpoint(series.getFirst()), step,
                 series.getLast() == null ? null : endpoint(series.getLast()),
                 series.getStartBracket() instanceof AOpenStartBracket, series.getEndBracket() instanceof AOpenEndBracket);

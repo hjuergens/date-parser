@@ -33,6 +33,8 @@
                         (ScheduleSemantics/series first last nil start-out end-out)
                         (ScheduleSemantics/series first nil last start-out end-out)))
                      ([start-out first step last end-out] (ScheduleSemantics/series first step last start-out end-out)))
+   :back           (fn [] :back)
+   :step           (fn ([period] period) ([_ period] (ScheduleSemantics/negated period)))
    :closed-start   (fn [] false)
    :open-start     (fn [] true)
    :closed-end     (fn [] false)

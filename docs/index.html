@@ -239,11 +239,11 @@
     <h1>Thirteen parsers, one date language</h1>
     <p class="lead">
       The same small language for dates, periods and ranges, implemented with thirteen parser generators and
-      parser libraries, from LL(1) to LALR(1), Earley, GLL and PEG. Every implementation passes the same 572 test cases.
+      parser libraries, from LL(1) to LALR(1), Earley, GLL and PEG. Every implementation passes the same 579 test cases.
     </p>
     <ul class="stats">
       <li><strong>13</strong><span>implementations, 7 languages</span></li>
-      <li><strong>572</strong><span>shared test cases</span></li>
+      <li><strong>579</strong><span>shared test cases</span></li>
       <li><strong>0</strong><span>grammar conflicts</span></li>
       <li><strong>1</strong><span>specification file</span></li>
     </ul>
@@ -262,6 +262,7 @@
         <tr><td>06/08/2027 + 1W - 2D</td><td>2027-06-13: US notation; one week on, then two days back, left to right</td><td>a date typed as in a US confirmation and adjusted step by step</td></tr>
         <tr><td>2027-06-08, 1.1.2030 + 1Y</td><td>2027-06-08, 2031-01-01: a list, each item evaluated on its own</td><td>unrelated dates in one field, such as the repayments of an irregular loan</td></tr>
         <tr><td>[2027-01-15 : 1Q : 2027-12-31]</td><td>2027-01-15, -04-15, -07-15, -10-15: a range with a step; the end is a bound, not a date</td><td>the quarterly coupon dates of a bond</td></tr>
+        <tr><td>[2029-03-20 : -3M : 2027-03-31] &amp; 2027-03-31</td><td>2027-03-31, -06-20, -09-20, …, 2029-03-20: a negative step counts back from the first endpoint; <code>&amp;</code> adds the effective date, sorted</td><td>a swap schedule generated from its maturity, with a short front stub</td></tr>
         <tr><td>[2027-01-01 : 3M : 2027-12-31] &gt; EOQ &gt; 3RD WED IN MONTH</td><td>2027-03-17, -06-16, -09-15, -12-15: the shifts apply to each element</td><td>the IMM dates of a year, for a futures roll calendar</td></tr>
         <tr><td>2027-06-11 + 1B</td><td>2027-06-14: Friday plus one business day skips the weekend</td><td>next-day settlement (T+1)</td></tr>
         <tr><td>2027-06-08 + 3M &gt; IMM</td><td>2027-09-15: three months on, then the next IMM date</td><td>the maturity of an IMM-dated three-month FX forward or FRA</td></tr>
@@ -284,8 +285,8 @@ condition = "IF" ( WEEKDAY { WEEKDAY }
                  | "{" WEEKDAY { "," WEEKDAY } "}" ) .
 combine  = ( "&amp;" | "\\" ) operand { move } .  <span class="c">(* include, exclude *)</span>
 operand  = date | "{" expr { "," expr } "}" .
-series   = ( "[" | "]" ) endpoint ":" ( period ":" [ endpoint ] | endpoint )
-           ( "]" | "[" ) .             <span class="c">(* ]a, b[: endpoint left out; no end: open *)</span>
+series   = ( "[" | "]" ) endpoint ":" ( [ "-" ] period ":" [ endpoint ] | endpoint )
+           ( "]" | "[" ) .             <span class="c">(* ]a, b[: endpoint left out; no end: open; "-": backward *)</span>
 endpoint = single_date { move } .
 expr     = date { move } .
 move     = ("+" | "-") period
@@ -2001,11 +2002,18 @@ observe  = WEEKDAY SIGN period
       </table>
       </section>
       <section>
-      <h3>step of a range must be positive</h3>
+      <h3>step of a range must not be zero; a negative step counts back from the first endpoint (a swap schedule from its</h3>
       <table class="cases">
         <tbody>
           <tr><td><code>[2015-01-01 : 0D : 2015-02-01]</code></td><td><span class="err">error</span></td></tr>
           <tr><td><code>[2015-06-01 : 0B : 2015-06-05]</code></td><td><span class="err">error</span></td></tr>
+          <tr><td><code>[2015-01-01 : -0D : 2014-12-01]</code></td><td><span class="err">error</span></td></tr>
+          <tr><td><code>[2015-12-15 : -1Q : 2015-01-01]</code></td><td><span class="date">2015-03-15</span>, <span class="date">2015-06-15</span>, <span class="date">2015-09-15</span>, <span class="date">2015-12-15</span></td></tr>
+          <tr><td><code>[2016-04-30 : -1M : 2016-01-01]</code></td><td><span class="date">2016-01-30</span>, <span class="date">2016-02-29</span>, <span class="date">2016-03-30</span>, <span class="date">2016-04-30</span></td></tr>
+          <tr><td><code>[2015-06-12 : -2B : 2015-06-05]</code></td><td><span class="date">2015-06-08</span>, <span class="date">2015-06-10</span>, <span class="date">2015-06-12</span></td></tr>
+          <tr><td><code>]2015-12-15 : -1Q : 2015-03-15[</code></td><td><span class="date">2015-06-15</span>, <span class="date">2015-09-15</span></td></tr>
+          <tr><td><code>[2015-06-09 : -1D : 2015-06-10]</code></td><td><span class="none">empty list</span></td></tr>
+          <tr><td><code><span class="ctx">[2015-06-09]</span> 2ND [T : -1M : ]</code></td><td><span class="err">error</span></td></tr>
         </tbody>
       </table>
       </section>
@@ -2017,7 +2025,7 @@ observe  = WEEKDAY SIGN period
     <p class="lead">
       A schedule says which dates; a rule file says whose dates they are. Its grammar wraps the schedule language in
       declarations. It started in the Lark module as <a href="https://github.com/hjuergens/date-parser/blob/main/date-rule-lark/src/lark_schedule/rules.lark">rules.lark</a>;
-      now all 13 implementations read rule files with their own tool and pass the 129 cases of
+      now all 13 implementations read rule files with their own tool and pass the 139 cases of
       <a href="https://github.com/hjuergens/date-parser/blob/main/examples/rules.txt">examples/rules.txt</a>.
     </p>
     <pre><code>rule xnys.juneteenth for juneteenth in exchange:XNYS valid from 2022-01-01 = 19 JUN {SAT - 1D, SUN + 1D}
@@ -2181,23 +2189,25 @@ mvn -pl date-rule-coco test           <span class="c"># one JVM module, directly
   // [first : step : last]: one element of the series, bound by values(), so the shifts after it apply to each
   function series(first, step, last, startOut, endOut) {
     return (c) => take(c, (c) => {
+      const sign = direction(step);
       const market = step.market ? step.market(c) : c.market;   // [a : 1B ON cal : b] (rule files): the step's calendar
       if (last !== null) {   // one range per occurrence: [@E - 3D : @E + 1D]
         const firsts = values(first, c), lasts = values(last, c);
         if (firsts.length > 1 && firsts.length === lasts.length) {
           return distinct(firsts.flatMap((a, i) => expand(a, step, lasts[i], market, c.fixing)
-            .filter((d) => !(startOut && compare(d, a) <= 0 || endOut && compare(d, lasts[i]) >= 0))));
+            .filter((d) => !outside(d, a, lasts[i], startOut, endOut, sign))));
         }
       }
       const start = single(first, c);
       if (last === null) {   // an open series [first : step : ], only under a pick, which sets how many elements it yields
         if (!c.limit) throw new Error('an open series needs a pick in front of the item');
+        if (sign < 0) throw new Error('an open series needs a positive step');
         return Array.from({ length: c.limit }, (_, k) => plus(start, { months: k * step.months, days: k * step.days, business: k * step.business, fixing: k * (step.fixing ?? 0) }, 1, market, c.fixing))
           .filter((d) => !(startOut && compare(d, start) <= 0));
       }
       const end = single(last, c);
       return expand(start, step, end, market, c.fixing)
-        .filter((d) => !(startOut && compare(d, start) <= 0 || endOut && compare(d, end) >= 0));
+        .filter((d) => !outside(d, start, end, startOut, endOut, sign));
     });
   }
 
@@ -2632,14 +2642,30 @@ mvn -pl date-rule-coco test           <span class="c"># one JVM module, directly
     return a.year - b.year || a.month - b.month || a.day - b.day;
   }
 
-  // not "range": Peggy provides range() (the location of the match) in actions
+  // the sign of a step: -1 counts back from the first endpoint, as a swap schedule from its maturity
+  function direction(step) {
+    return step.months + step.days + step.business + (step.fixing ?? 0) < 0 ? -1 : 1;
+  }
+
+  // not "range": Peggy provides range() (the location of the match) in actions; first + k * step while not past
+  // last, in ascending order also for a negative step
   function expand(first, step, last, market, fixing = WEEKENDS) {
-    const dates = [];
+    const dates = [], sign = direction(step);
     for (let k = 0; ; k++) {
       const d = plus(first, { months: k * step.months, days: k * step.days, business: k * step.business, fixing: k * (step.fixing ?? 0) }, 1, market, fixing);
-      if (compare(d, last) > 0) return dates;
+      if (sign * compare(d, last) > 0) return sign > 0 ? dates : dates.reverse();
       dates.push(d);
     }
+  }
+
+  // [a : step : b] with "]" at the start or "[" at the end: without that endpoint; a and b in the direction of the step
+  function outside(d, start, end, startOut, endOut, sign) {
+    return startOut && sign * compare(d, start) <= 0 || endOut && sign * compare(d, end) >= 0;
+  }
+
+  // a step, -3M: each unit negated
+  function negated(p) {
+    return { months: -p.months, days: -p.days, business: -p.business, ...(p.fixing ? { fixing: -p.fixing } : {}) };
   }
 }}
 
@@ -2700,13 +2726,18 @@ Weekdays
 // a date with several values, like an event: the shifts after it apply to each element
 Series
   = open:("[" / "]") _ first:Endpoint _ ":" _
-    rest:(step:Period _ ":" _ last:Endpoint? { return [step, last]; } / last:Endpoint { return [null, last]; })
+    rest:(step:Step _ ":" _ last:Endpoint? { return [step, last]; } / last:Endpoint { return [null, last]; })
     _ close:("]" / "[") {
       const step = rest[0] ?? { months: 0, days: 1, business: 0 }, last = rest[1];
-      if (step.months <= 0 && step.days <= 0 && step.business <= 0 && !(step.fixing > 0)) throw new RangeError('step must be positive');
+      if (step.months === 0 && step.days === 0 && step.business === 0 && !step.fixing) throw new RangeError('step must not be zero');
       if (last === null && close === '[') throw new RangeError('an open series ends with ]');
       return series(first, step, last, open === ']', close === '[');
     }
+
+// a negative step counts back from the first endpoint: [maturity : -3M : effective]
+Step
+  = "-" _ p:Period { return negated(p); }
+  / Period
 
 // an endpoint is one date, so it can't be a series: after the last ":" a "]" closes an open series [SPOT : 1Q : ]
 Endpoint

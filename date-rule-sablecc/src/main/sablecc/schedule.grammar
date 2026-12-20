@@ -104,7 +104,7 @@ Productions
 	/* an endpoint is one date, so it can't be a series: after the last colon a ] closes an open series */
 	endpoint = single_date shift*;
 
-	step = period colon;
+	step = minus? period colon;   /* -3M counts back from the first endpoint */
 
 	start_bracket
 		= {closed} l_bracket

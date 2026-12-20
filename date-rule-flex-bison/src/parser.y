@@ -37,10 +37,10 @@ static Annual annual(AnnualKind kind, long n, int weekday, int month) {
     return a;
 }
 
-/* a series date; an error if the step isn't positive */
+/* a series date; an error if the step is zero */
 static int series(Parse *parse, Date *date, int start_out, Expr *first, Period step, Expr *last, int end_out) {
-    if (step.months <= 0 && step.days <= 0 && step.business <= 0 && step.fixing <= 0) {
-        snprintf(parse->error, parse->size, "step must be positive");
+    if (!step.months && !step.days && !step.business && !step.fixing) {
+        snprintf(parse->error, parse->size, "step must not be zero");
         return -1;
     }
     if (!last && end_out) {
@@ -86,7 +86,7 @@ static int fixed(Parse *parse, long year, long month, long day, int *date) {
 %token <code> MONTH WEEKDAY ROLL UNIT SEASON PERIOD
 %token <text> PAIR EVENT
 
-%type <period> period
+%type <period> period step
 %type <annual> annual fixed_annual
 %type <date> date series
 %type <expr> expr
@@ -176,13 +176,18 @@ weekday_set: WEEKDAY            { $$ = 1 << $1; }
 
 /* [a : step : b], every day without a step; "]" at the start or "[" at the end leaves that endpoint out. A series is
    a date with several values, like an event: the shifts after it apply to each element */
-series: start_out endpoint ':' period ':' endpoint end_out
+series: start_out endpoint ':' step ':' endpoint end_out
                                 { if (series(parse, &$$, $1, $2, $4, $6, $7)) YYERROR; }
-      | start_out endpoint ':' period ':' end_out    /* an open series [SPOT : 1Q : ] */
+      | start_out endpoint ':' step ':' end_out    /* an open series [SPOT : 1Q : ] */
                                 { if (series(parse, &$$, $1, $2, $4, NULL, $6)) YYERROR; }
       | start_out endpoint ':' endpoint end_out
                                 { if (series(parse, &$$, $1, $2, (Period) { 0, 1, 0, 0 }, $4, $5)) YYERROR; }
       ;
+
+/* a negative step counts back from the first endpoint: [maturity : -3M : effective] */
+step: period
+    | '-' period                { $$ = (Period) { -$2.months, -$2.days, -$2.business, -$2.fixing }; }
+    ;
 
 /* an endpoint is one date, so it can't be a series: after the last ":" a "]" closes an open series */
 endpoint: single_date           { $$ = NEW(Expr); $$->date = $1; }

@@ -269,7 +269,7 @@ Productions
 	/* an endpoint is one date, so it can't be a series */
 	endpoint = single_date shift*;
 
-	step = period on? colon;   /* 1B ON cal: the step's own calendar */
+	step = minus? period on? colon;   /* 1B ON cal: the step's own calendar; -3M counts back from the first endpoint */
 
 	start_bracket
 		= {closed} l_bracket

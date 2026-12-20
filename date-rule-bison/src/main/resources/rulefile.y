@@ -149,7 +149,7 @@
 %type <ArrayList<Anchor>> targets
 %type <Annual> annual fixed_annual
 %type <ArrayList<Annual>> annuals
-%type <TemporalAmount> period
+%type <TemporalAmount> period step
 %type <Boolean> endend_opt cumulative_opt start_out end_out
 
 %%
@@ -394,9 +394,15 @@ moves:
 /* [a : step : b], every day without a step; "]" at the start or "[" at the end leaves that endpoint out; a step in
    business days may name its calendar: [a : 1B ON cal : b] */
 series:
-  start_out endpoint ':' period on_opt ':' endpoint end_out   { $$ = RuleCatalog.series ($2, $4, $5, $7, $1, $8); }
-| start_out endpoint ':' period on_opt ':' end_out            { $$ = RuleCatalog.series ($2, $4, $5, null, $1, $7); }   /* open */
+  start_out endpoint ':' step on_opt ':' endpoint end_out     { $$ = RuleCatalog.series ($2, $4, $5, $7, $1, $8); }
+| start_out endpoint ':' step on_opt ':' end_out              { $$ = RuleCatalog.series ($2, $4, $5, null, $1, $7); }   /* open */
 | start_out endpoint ':' endpoint end_out              { $$ = ScheduleSemantics.series ($2, null, $4, $1, $5); }
+;
+
+/* a negative step counts back from the first endpoint: [maturity : -3M : effective] */
+step:
+  period                            { $$ = $1; }
+| '-' period                        { $$ = ScheduleSemantics.negated ($2); }
 ;
 
 /* an endpoint is one date, so it can't be a series */

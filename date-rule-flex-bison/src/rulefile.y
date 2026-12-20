@@ -104,14 +104,14 @@ static int fixed(RuleParse *parse, long year, long month, long day, int *date) {
     return 0;
 }
 
-/* a series date; an error if the step isn't positive, or if it has a calendar (ON) but isn't in business days */
+/* a series date; an error if the step is zero, or if it has a calendar (ON) but isn't in business days */
 static int series(RuleParse *parse, Date *date, int start_out, Expr *first, Period step, Calendar *on, Expr *last,
                   int end_out) {
-    if (step.months <= 0 && step.days <= 0 && step.business <= 0 && step.fixing <= 0) {
-        snprintf(parse->base.error, parse->base.size, "step must be positive");
+    if (!step.months && !step.days && !step.business && !step.fixing) {
+        snprintf(parse->base.error, parse->base.size, "step must not be zero");
         return -1;
     }
-    if (on && (step.business <= 0 || step.months || step.days || step.fixing)) {
+    if (on && (!step.business || step.months || step.days || step.fixing)) {
         snprintf(parse->base.error, parse->base.size, "ON in a step needs business days (B)");
         return -1;
     }
@@ -201,7 +201,7 @@ static Item *item(RuleParse *parse, Expr *expr, Combine *combines, Condition *co
 %type <observe> observe observes
 %type <annual> annual fixed_annual
 %type <zone> zone zone_opt
-%type <period> period
+%type <period> period step
 %type <code> weekday_set weekday_list weekday_commas start_out end_out endend_opt cumulative_opt month_opt
 
 %%
@@ -432,13 +432,18 @@ moves: %empty                           { $$ = NULL; }
      ;
 
 /* [a : step : b], every day without a step; "]" at the start or "[" at the end leaves that endpoint out */
-series: start_out endpoint ':' period on_opt ':' endpoint end_out   /* [a : 1B ON cal : b] */
+series: start_out endpoint ':' step on_opt ':' endpoint end_out   /* [a : 1B ON cal : b] */
                                         { if (series(parse, &$$, $1, $2, $4, $5, $7, $8)) YYERROR; }
-      | start_out endpoint ':' period on_opt ':' end_out    /* an open series [SPOT : 1Q : ] */
+      | start_out endpoint ':' step on_opt ':' end_out    /* an open series [SPOT : 1Q : ] */
                                         { if (series(parse, &$$, $1, $2, $4, $5, NULL, $7)) YYERROR; }
       | start_out endpoint ':' endpoint end_out
                                         { if (series(parse, &$$, $1, $2, (Period) { 0, 1, 0, 0 }, NULL, $4, $5)) YYERROR; }
       ;
+
+/* a negative step counts back from the first endpoint: [maturity : -3M : effective] */
+step: period
+    | '-' period                { $$ = (Period) { -$2.months, -$2.days, -$2.business, -$2.fixing }; }
+    ;
 
 /* an endpoint is one date, so it can't be a series */
 endpoint: single_date moves             { $$ = NEW(Expr); $$->date = $1; $$->shifts = $2; }

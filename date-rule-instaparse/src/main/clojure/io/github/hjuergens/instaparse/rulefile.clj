@@ -92,7 +92,11 @@
    :include        (fn [operand & shifts] (fn [left] (shifted (ScheduleSemantics/combined left true operand) shifts)))
    :exclude        (fn [operand & shifts] (fn [left] (shifted (ScheduleSemantics/combined left false operand) shifts)))
    :operand        (fn [& exprs] (vec exprs))
-   :step           (fn [period & [on]] {:period period :on on})
+   :back           (fn [] :back)
+   :step           (fn [& parts]   ; [-] period [ON cal]
+                     (let [back (= :back (first parts))
+                           [period on] (if back (rest parts) parts)]
+                       {:period (if back (ScheduleSemantics/negated period) period) :on on}))
    :series         (fn ([start-out first last end-out]   ; [a : b], or an open series [a : step : ]
                       (if (map? last)
                         (RuleCatalog/series first (:period last) (:on last) nil start-out end-out)

@@ -749,6 +749,15 @@ market XFED = 1 JAN {SAT - 1D, SUN + 1D}, 3 MON JAN, 3 MON FEB, LAST MON MAY, 19
 [2015-01-01 : 1M : 2015-02-01], 2015-03-01 => 2015-01-01, 2015-02-01, 2015-03-01
  => error
 
-# step of a range must be positive
+# step of a range must not be zero; a negative step counts back from the first endpoint (a swap schedule from its
+# maturity), the end is a bound in that direction, and the dates come out in ascending order. An open series needs a
+# positive step
 [2015-01-01 : 0D : 2015-02-01] => error
 [2015-06-01 : 0B : 2015-06-05] => error
+[2015-01-01 : -0D : 2014-12-01] => error
+[2015-12-15 : -1Q : 2015-01-01] => 2015-03-15, 2015-06-15, 2015-09-15, 2015-12-15
+[2016-04-30 : -1M : 2016-01-01] => 2016-01-30, 2016-02-29, 2016-03-30, 2016-04-30
+[2015-06-12 : -2B : 2015-06-05] => 2015-06-08, 2015-06-10, 2015-06-12
+]2015-12-15 : -1Q : 2015-03-15[ => 2015-06-15, 2015-09-15
+[2015-06-09 : -1D : 2015-06-10] => none
+[2015-06-09] 2ND [T : -1M : ] => error

@@ -70,8 +70,8 @@ class Rules(Transformer):
         step = step or semantics.period(1, "D")
         if last is None and end_out:
             raise ValueError("an open series ends with ]")
-        if not step.is_positive():
-            raise ValueError(f"step must be positive: {step}")
+        if step.is_zero():
+            raise ValueError(f"step must not be zero: {step}")
         return semantics.series_date(first, step, last, start_out, end_out, step_market)
 
     def element(self, series):
@@ -212,6 +212,9 @@ class Rules(Transformer):
 
     def period(self, n, unit):
         return semantics.period(int(n), str(unit))
+
+    def negative_step(self, step):
+        return step.times(-1)
 
 
 def parse(text, parser="lalr"):

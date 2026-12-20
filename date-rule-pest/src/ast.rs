@@ -18,8 +18,13 @@ impl Period {
         Period { months: k * self.months, days: k * self.days, business: k * self.business, fixing: k * self.fixing }
     }
 
-    pub fn is_positive(&self) -> bool {
-        self.months > 0 || self.days > 0 || self.business > 0 || self.fixing > 0
+    pub fn is_zero(&self) -> bool {
+        self.months == 0 && self.days == 0 && self.business == 0 && self.fixing == 0
+    }
+
+    /// -1 for a negative step, which counts back from the first endpoint (a swap schedule from its maturity)
+    pub fn direction(&self) -> i64 {
+        if self.months + self.days + self.business + self.fixing < 0 { -1 } else { 1 }
     }
 }
 

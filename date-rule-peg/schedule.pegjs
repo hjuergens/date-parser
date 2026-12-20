@@ -52,23 +52,25 @@
   // [first : step : last]: one element of the series, bound by values(), so the shifts after it apply to each
   function series(first, step, last, startOut, endOut) {
     return (c) => take(c, (c) => {
+      const sign = direction(step);
       const market = step.market ? step.market(c) : c.market;   // [a : 1B ON cal : b] (rule files): the step's calendar
       if (last !== null) {   // one range per occurrence: [@E - 3D : @E + 1D]
         const firsts = values(first, c), lasts = values(last, c);
         if (firsts.length > 1 && firsts.length === lasts.length) {
           return distinct(firsts.flatMap((a, i) => expand(a, step, lasts[i], market, c.fixing)
-            .filter((d) => !(startOut && compare(d, a) <= 0 || endOut && compare(d, lasts[i]) >= 0))));
+            .filter((d) => !outside(d, a, lasts[i], startOut, endOut, sign))));
         }
       }
       const start = single(first, c);
       if (last === null) {   // an open series [first : step : ], only under a pick, which sets how many elements it yields
         if (!c.limit) throw new Error('an open series needs a pick in front of the item');
+        if (sign < 0) throw new Error('an open series needs a positive step');
         return Array.from({ length: c.limit }, (_, k) => plus(start, { months: k * step.months, days: k * step.days, business: k * step.business, fixing: k * (step.fixing ?? 0) }, 1, market, c.fixing))
           .filter((d) => !(startOut && compare(d, start) <= 0));
       }
       const end = single(last, c);
       return expand(start, step, end, market, c.fixing)
-        .filter((d) => !(startOut && compare(d, start) <= 0 || endOut && compare(d, end) >= 0));
+        .filter((d) => !outside(d, start, end, startOut, endOut, sign));
     });
   }
 
@@ -503,14 +505,30 @@
     return a.year - b.year || a.month - b.month || a.day - b.day;
   }
 
-  // not "range": Peggy provides range() (the location of the match) in actions
+  // the sign of a step: -1 counts back from the first endpoint, as a swap schedule from its maturity
+  function direction(step) {
+    return step.months + step.days + step.business + (step.fixing ?? 0) < 0 ? -1 : 1;
+  }
+
+  // not "range": Peggy provides range() (the location of the match) in actions; first + k * step while not past
+  // last, in ascending order also for a negative step
   function expand(first, step, last, market, fixing = WEEKENDS) {
-    const dates = [];
+    const dates = [], sign = direction(step);
     for (let k = 0; ; k++) {
       const d = plus(first, { months: k * step.months, days: k * step.days, business: k * step.business, fixing: k * (step.fixing ?? 0) }, 1, market, fixing);
-      if (compare(d, last) > 0) return dates;
+      if (sign * compare(d, last) > 0) return sign > 0 ? dates : dates.reverse();
       dates.push(d);
     }
+  }
+
+  // [a : step : b] with "]" at the start or "[" at the end: without that endpoint; a and b in the direction of the step
+  function outside(d, start, end, startOut, endOut, sign) {
+    return startOut && sign * compare(d, start) <= 0 || endOut && sign * compare(d, end) >= 0;
+  }
+
+  // a step, -3M: each unit negated
+  function negated(p) {
+    return { months: -p.months, days: -p.days, business: -p.business, ...(p.fixing ? { fixing: -p.fixing } : {}) };
   }
 }}
 
@@ -571,13 +589,18 @@ Weekdays
 // a date with several values, like an event: the shifts after it apply to each element
 Series
   = open:("[" / "]") _ first:Endpoint _ ":" _
-    rest:(step:Period _ ":" _ last:Endpoint? { return [step, last]; } / last:Endpoint { return [null, last]; })
+    rest:(step:Step _ ":" _ last:Endpoint? { return [step, last]; } / last:Endpoint { return [null, last]; })
     _ close:("]" / "[") {
       const step = rest[0] ?? { months: 0, days: 1, business: 0 }, last = rest[1];
-      if (step.months <= 0 && step.days <= 0 && step.business <= 0 && !(step.fixing > 0)) throw new RangeError('step must be positive');
+      if (step.months === 0 && step.days === 0 && step.business === 0 && !step.fixing) throw new RangeError('step must not be zero');
       if (last === null && close === '[') throw new RangeError('an open series ends with ]');
       return series(first, step, last, open === ']', close === '[');
     }
+
+// a negative step counts back from the first endpoint: [maturity : -3M : effective]
+Step
+  = "-" _ p:Period { return negated(p); }
+  / Period
 
 // an endpoint is one date, so it can't be a series: after the last ":" a "]" closes an open series [SPOT : 1Q : ]
 Endpoint

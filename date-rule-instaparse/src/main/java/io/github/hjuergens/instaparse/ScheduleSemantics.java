@@ -246,11 +246,15 @@ public final class ScheduleSemantics {
     public static Expr series(Expr first, TemporalAmount step, java.util.function.Function<Context, Market> stepMarket,
                               Expr last, boolean startOut, boolean endOut) {
         TemporalAmount every = step == null ? Period.ofDays(1) : step;
-        if (!isPositive(every)) {
-            throw new IllegalArgumentException("step must be positive: " + every);
+        int sign = signum(every);
+        if (sign == 0) {
+            throw new IllegalArgumentException("step must not be zero: " + every);
         }
         if (last == null && endOut) {
             throw new IllegalArgumentException("an open series ends with ]");
+        }
+        if (last == null && sign < 0) {
+            throw new IllegalArgumentException("an open series needs a positive step");
         }
         return context -> take(context, c -> {
             Context s = stepMarket == null ? c
@@ -262,7 +266,7 @@ public final class ScheduleSemantics {
                     for (int i = 0; i < firsts.size(); i++) {
                         LocalDate a = firsts.get(i), b = lasts.get(i);
                         range(a, every, b, s).stream()
-                                .filter(date -> !(startOut && !date.isAfter(a) || endOut && !date.isBefore(b)))
+                                .filter(date -> !outside(date, a, b, startOut, endOut, sign))
                                 .forEach(dates::add);
                     }
                     return List.copyOf(dates);
@@ -284,7 +288,7 @@ public final class ScheduleSemantics {
             }
             LocalDate end = single(last, c);
             return range(start, every, end, s).stream()
-                    .filter(date -> !(startOut && !date.isAfter(start) || endOut && !date.isBefore(end))).toList();
+                    .filter(date -> !outside(date, start, end, startOut, endOut, sign)).toList();
         });
     }
 
@@ -938,6 +942,29 @@ public final class ScheduleSemantics {
         }
     }
 
+    /** the sign of a step: -1 counts back from the first endpoint, as a swap schedule from its maturity; 0 for none */
+    public static int signum(TemporalAmount step) {
+        if (step instanceof BusinessDays days) {
+            return Integer.signum(days.count());
+        }
+        if (step instanceof FixingDays days) {
+            return Integer.signum(days.count());
+        }
+        Period period = (Period) step;
+        return period.isZero() ? 0 : period.isNegative() ? -1 : 1;
+    }
+
+    /** a step, -3M: the step counted backwards */
+    public static TemporalAmount negated(TemporalAmount step) {
+        if (step instanceof BusinessDays days) {
+            return new BusinessDays(-days.count());
+        }
+        if (step instanceof FixingDays days) {
+            return new FixingDays(-days.count());
+        }
+        return ((Period) step).negated();
+    }
+
     public static boolean isPositive(TemporalAmount step) {
         if (step instanceof BusinessDays days) {
             return days.count() > 0;
@@ -1008,14 +1035,24 @@ public final class ScheduleSemantics {
         return start.plus(((Period) step).multipliedBy(k));
     }
 
+    /** start + k * step while not past end, in ascending order also for a negative step */
     private static List<LocalDate> range(LocalDate start, TemporalAmount step, LocalDate end, Context context) {
+        int sign = signum(step);
         List<LocalDate> dates = new ArrayList<>();
         for (int k = 0; ; k++) {
             LocalDate date = nth(start, step, k, context);
-            if (date.isAfter(end)) {
+            if (sign * date.compareTo(end) > 0) {
+                if (sign < 0) {
+                    java.util.Collections.reverse(dates);
+                }
                 return dates;
             }
             dates.add(date);
         }
+    }
+
+    /** ]a : step : b] or [a : step : b[: date is the left-out endpoint or beyond it, in the direction of the step */
+    private static boolean outside(LocalDate date, LocalDate start, LocalDate end, boolean startOut, boolean endOut, int sign) {
+        return startOut && sign * date.compareTo(start) <= 0 || endOut && sign * date.compareTo(end) >= 0;
     }
 }

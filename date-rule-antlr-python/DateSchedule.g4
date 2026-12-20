@@ -31,7 +31,7 @@ operand
 // [a : step : b], every day without a step; "]" at the start or "[" at the end leaves that endpoint out (ISO 80000-2).
 // A series is a date with several values, like an event: the shifts after it apply to each element
 series
-    : left=('[' | ']') first=endpoint ':' (step=period ':' last=endpoint? | last=endpoint) right=(']' | '[')
+    : left=('[' | ']') first=endpoint ':' (minus='-'? step=period ':' last=endpoint? | last=endpoint) right=(']' | '[')
     ;
 
 // an endpoint is one date, so it can't be a series: after the last ':' a ']' closes an open series [SPOT : 1Q : ]

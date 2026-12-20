@@ -35,6 +35,6 @@ rule.evaluate(new Context(LocalDate.of(2026, 11, 2), null));               // [2
 mvn -pl date-rule-compiled -am verify
 ```
 
-[CompiledRulesTest](src/test/java/io/github/hjuergens/compiled/CompiledRulesTest.java) (TestNG) runs the 6106 cases
+[CompiledRulesTest](src/test/java/io/github/hjuergens/compiled/CompiledRulesTest.java) (TestNG) runs the 6113 cases
 with every rule, market and event compiled, and checks that each rule has a class and loader of its own.
 The [benchmark](../benchmark/schedule/README.md) compares compiled rules with the closures.

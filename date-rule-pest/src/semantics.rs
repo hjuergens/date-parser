@@ -447,6 +447,9 @@ fn series_dates(s: &Series, c: &Ctx) -> R<Vec<Date>> {
     let Some(limit) = c.limit else {
         return fail("an open series needs a pick in front of the item");
     };
+    if s.step.direction() < 0 {
+        return fail("an open series needs a positive step");
+    }
     let start = single(&s.first, c)?;
     let mut out = vec![];
     for k in 0..limit as i64 {
@@ -458,18 +461,24 @@ fn series_dates(s: &Series, c: &Ctx) -> R<Vec<Date>> {
     Ok(out)
 }
 
-/// first + k * step while not after last; start_out and end_out leave out an endpoint
+/// first + k * step while not past last (in the direction of the step), in ascending order; start_out and end_out
+/// leave out an endpoint
 fn series(first: Date, step: Period, last: Date, start_out: bool, end_out: bool, market: &dyn Market, c: &Ctx)
     -> R<Vec<Date>> {
+    let sign = step.direction();
+    let toward = |a: Date, b: Date| if sign > 0 { a.cmp(&b) } else { b.cmp(&a) };
     let mut out = vec![];
     for k in 0.. {
         let d = plus(first, step.times(k), 1, market, &*c.fixing)?;
-        if d > last {
+        if toward(d, last).is_gt() {
             break;
         }
-        if !(start_out && d <= first || end_out && d >= last) {
+        if !(start_out && toward(d, first).is_le() || end_out && toward(d, last).is_ge()) {
             out.push(d);
         }
+    }
+    if sign < 0 {
+        out.reverse();
     }
     Ok(out)
 }

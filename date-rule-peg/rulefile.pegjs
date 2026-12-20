@@ -778,13 +778,15 @@ series
     rest:(step:seriesStep ws ":" ws last:endpoint? { return [step, last]; } / last:endpoint { return [null, last]; })
     ws close:("]" / "[") {
       const step = rest[0] ?? { months: 0, days: 1, business: 0 }, last = rest[1];
-      if (step.months <= 0 && step.days <= 0 && step.business <= 0 && !(step.fixing > 0)) throw new RangeError('step must be positive');
+      if (step.months === 0 && step.days === 0 && step.business === 0 && !step.fixing) throw new RangeError('step must not be zero');
       if (last === null && close === '[') throw new RangeError('an open series ends with ]');
       return series(first, step, last, open === ']', close === '[');
     }
 
+// a negative step counts back from the first endpoint: [maturity : -3M : effective]
 seriesStep
-  = p:period on:(ws @on)? {
+  = minus:("-" ws)? q:period on:(ws @on)? {
+      const p = minus ? negated(q) : q;
       if (on && !p.business) throw new RangeError('ON in a step needs business days (B)');
       return on ? { ...p, market: (c) => market(on, c) } : p;
     }

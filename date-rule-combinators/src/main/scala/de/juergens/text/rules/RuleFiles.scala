@@ -186,12 +186,15 @@ class RuleFiles private () extends RegexParsers {
     * business days may name its calendar: [a : 1B ON cal : b] */
   def series: Parser[Expr] =
     ("[" ^^^ false | "]" ^^^ true) ~ endpoint ~
-      (":" ~> ((period ~ opt(on) <~ ":") ~ opt(endpoint) ^^ { case p ~ c ~ e => (Option(p), c, e) } |
+      (":" ~> ((step ~ opt(on) <~ ":") ~ opt(endpoint) ^^ { case p ~ c ~ e => (Option(p), c, e) } |
         endpoint ^^ (e => (None, None, Some(e))))) ~
       ("]" ^^^ false | "[" ^^^ true) ^^ {
       case startOut ~ first ~ ((step, on, last)) ~ endOut =>
         RuleCatalog.series(first, step.orNull, on.orNull, last.orNull, startOut, endOut)
     }
+
+  /** a negative step counts back from the first endpoint: [maturity : -3M : effective] */
+  def step: Parser[TemporalAmount] = opt("-") ~ period ^^ { case m ~ p => if (m.isDefined) ScheduleSemantics.negated(p) else p }
 
   /** an endpoint is one date, so it can't be a series */
   def endpoint: Parser[Expr] = singleDate ~ rep(shift) ^^ { case d ~ moves => RuleCatalog.shifted(d, moves.asJava) }

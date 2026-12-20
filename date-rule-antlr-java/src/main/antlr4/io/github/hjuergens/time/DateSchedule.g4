@@ -104,9 +104,10 @@ operand returns [List<Expr> exprs = new ArrayList<>()]
 series returns [Expr value]
 locals [boolean startOut, boolean endOut]
     : ('[' | ']'                    { $startOut = true; }
-      ) first=endpoint ':' (step=period ':' last=endpoint? | last=endpoint)
+      ) first=endpoint ':' (back='-'? step=period ':' last=endpoint? | last=endpoint)   // -3M: counts back from first
       (']' | '['                    { $endOut = true; }
-      )                             { $value = ScheduleSemantics.series($first.value, $step.ctx == null ? null : $step.value,
+      )                             { $value = ScheduleSemantics.series($first.value, $step.ctx == null ? null
+                                                                        : $back == null ? $step.value : ScheduleSemantics.negated($step.value),
                                                                         $last.ctx == null ? null : $last.value, $startOut, $endOut); }
     ;
 

@@ -31,9 +31,11 @@ weekday_set = { "{" ~ ws ~ weekday ~ (ws ~ "," ~ ws ~ weekday)* ~ ws ~ "}" | wee
 // [a : step : b], every day without a step; "]" at the start or "[" at the end leaves that endpoint out. A series is
 // a date with several values, like an event: the shifts after it apply to each element
 series = {
-    (start_in | start_out) ~ ws ~ endpoint ~ ws ~ ":" ~ ws ~ (period ~ ws ~ ":" ~ ws ~ endpoint? | endpoint) ~ ws
+    (start_in | start_out) ~ ws ~ endpoint ~ ws ~ ":" ~ ws ~ ((step_minus ~ ws)? ~ period ~ ws ~ ":" ~ ws ~ endpoint? | endpoint) ~ ws
     ~ (end_in | end_out)
 }
+// a negative step counts back from the first endpoint: [maturity : -3M : effective]
+step_minus = { "-" }
 start_in = { "[" }
 start_out = { "]" }
 end_in = { "]" }

@@ -85,8 +85,11 @@ expr: date shift*
 
 // [a : step : b]; "]" at the start or "[" at the end leaves that endpoint out; a step in business days may name its
 // calendar: [a : 1B ON cal : b]
-series: start_bracket endpoint ":" period [on] ":" [endpoint] end_bracket
+series: start_bracket endpoint ":" step [on] ":" [endpoint] end_bracket
       | start_bracket endpoint ":" endpoint end_bracket -> series_every_day
+// a negative step counts back from the first endpoint: [maturity : -3M : effective]
+?step: period
+     | "-" period -> negative_step
 endpoint: single_date shift*
 start_bracket: "[" -> start_in
              | "]" -> start_out

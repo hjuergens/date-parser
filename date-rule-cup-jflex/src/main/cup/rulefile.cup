@@ -90,6 +90,7 @@ non terminal ArrayList<Anchor>               targets;
 non terminal Annual                          annual, fixed_annual;
 non terminal ArrayList<Annual>               annuals;
 non terminal TemporalAmount                  period;
+non terminal TemporalAmount                  step;
 non terminal Boolean                         endend_opt, cumulative_opt, start_out, end_out;
 
 start with rule_file;
@@ -291,10 +292,10 @@ moves ::=                               {: RESULT = new ArrayList<>(); :}
 
 /* [a : step : b], every day without a step; "]" at the start or "[" at the end leaves that endpoint out; a step in
    business days may name its calendar: [a : 1B ON cal : b] */
-series ::= start_out:s endpoint:first COLON period:step on_opt:c COLON endpoint:last end_out:e
-                {: RESULT = ScheduleSemantics.series(first, RuleCatalog.step(step, c), last, s, e); :}
-         | start_out:s endpoint:first COLON period:step on_opt:c COLON end_out:e   /* an open series [SPOT : 1Q : ] */
-                {: RESULT = ScheduleSemantics.series(first, RuleCatalog.step(step, c), null, s, e); :}
+series ::= start_out:s endpoint:first COLON step:st on_opt:c COLON endpoint:last end_out:e
+                {: RESULT = ScheduleSemantics.series(first, RuleCatalog.step(st, c), last, s, e); :}
+         | start_out:s endpoint:first COLON step:st on_opt:c COLON end_out:e   /* an open series [SPOT : 1Q : ] */
+                {: RESULT = ScheduleSemantics.series(first, RuleCatalog.step(st, c), null, s, e); :}
          | start_out:s endpoint:first COLON endpoint:last end_out:e
                 {: RESULT = ScheduleSemantics.series(first, null, last, s, e); :}
          ;
@@ -441,6 +442,11 @@ zone_opt ::=                            {: RESULT = null; :}
 
 period ::= NUM:n UNIT:u                 {: RESULT = ScheduleSemantics.period(n, u); :}
          ;
+
+/* the step of a series; -3M counts back from the first endpoint */
+step ::= period:p                       {: RESULT = p; :}
+       | MINUS period:p                 {: RESULT = ScheduleSemantics.negated(p); :}
+       ;
 
 /* ================= conditions ================= */
 

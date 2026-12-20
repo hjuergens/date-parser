@@ -80,7 +80,7 @@
 %type <ArrayList<Anchor>> targets
 %type <Shift> shift
 %type <ArrayList<Shift>> shifts
-%type <TemporalAmount> period
+%type <TemporalAmount> period step
 %type <ArrayList<Expr>> exprs
 
 %%
@@ -129,9 +129,15 @@ weekday_set:
 /* [a : step : b], every day without a step; "]" at the start or "[" at the end leaves that endpoint out. A series is
    a date with several values, like an event: the shifts after it apply to each element */
 series:
-  start_out endpoint ':' period ':' endpoint end_out   { $$ = ScheduleSemantics.series ($2, $4, $6, $1, $7); }
-| start_out endpoint ':' period ':' end_out            { $$ = ScheduleSemantics.series ($2, $4, null, $1, $6); }   /* open */
+  start_out endpoint ':' step ':' endpoint end_out     { $$ = ScheduleSemantics.series ($2, $4, $6, $1, $7); }
+| start_out endpoint ':' step ':' end_out              { $$ = ScheduleSemantics.series ($2, $4, null, $1, $6); }   /* open */
 | start_out endpoint ':' endpoint end_out              { $$ = ScheduleSemantics.series ($2, null, $4, $1, $5); }
+;
+
+/* a negative step counts back from the first endpoint: [maturity : -3M : effective] */
+step:
+  period                            { $$ = $1; }
+| '-' period                        { $$ = ScheduleSemantics.negated ($2); }
 ;
 
 /* an endpoint is one date, so it can't be a series: after the last ":" a "]" closes an open series */

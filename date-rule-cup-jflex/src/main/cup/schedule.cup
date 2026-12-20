@@ -42,6 +42,7 @@ non terminal ArrayList<ScheduleSemantics.Annual>   annuals;
 non terminal Boolean                              start_out, end_out;
 non terminal ArrayList<String>                     weekdays, weekday_set;
 non terminal TemporalAmount                        period;
+non terminal TemporalAmount                        step;
 non terminal ScheduleSemantics.Annual              annual, fixed_annual;
 non terminal ScheduleSemantics.Anchor              counted, anchor, target, select, chosen;
 non terminal ArrayList<ScheduleSemantics.Anchor>   targets;
@@ -95,10 +96,10 @@ weekday_set ::= WEEKDAY:w           {: RESULT = new ArrayList<>(); RESULT.add(w)
 
 /* [a : step : b], every day without a step; "]" at the start or "[" at the end leaves that endpoint out. A series is
    a date with several values, like an event: the shifts after it apply to each element */
-series ::= start_out:s endpoint:first COLON period:step COLON endpoint:last end_out:e
-                {: RESULT = ScheduleSemantics.series(first, step, last, s, e); :}
-         | start_out:s endpoint:first COLON period:step COLON end_out:e   /* an open series [SPOT : 1Q : ] */
-                {: RESULT = ScheduleSemantics.series(first, step, null, s, e); :}
+series ::= start_out:s endpoint:first COLON step:st COLON endpoint:last end_out:e
+                {: RESULT = ScheduleSemantics.series(first, st, last, s, e); :}
+         | start_out:s endpoint:first COLON step:st COLON end_out:e   /* an open series [SPOT : 1Q : ] */
+                {: RESULT = ScheduleSemantics.series(first, st, null, s, e); :}
          | start_out:s endpoint:first COLON endpoint:last end_out:e
                 {: RESULT = ScheduleSemantics.series(first, null, last, s, e); :}
          ;
@@ -249,3 +250,8 @@ zone ::= ZONE:z                           {: RESULT = ScheduleSemantics.zone(z);
 
 period ::= NUM:n UNIT:u                     {: RESULT = ScheduleSemantics.period(n, u); :}
          ;
+
+/* the step of a series; -3M counts back from the first endpoint */
+step ::= period:p                           {: RESULT = p; :}
+       | MINUS period:p                     {: RESULT = ScheduleSemantics.negated(p); :}
+       ;

@@ -2,7 +2,7 @@
 //!
 //! pest generates one `Rule` enum per grammar; both grammars name their nodes alike, so the parse tree is first copied
 //! into `Node`s that carry the rule name as text, and one builder reads the nodes of either grammar.
-//! The builder checks what the grammar can't: valid dates, ordinals that fit their number, positive steps.
+//! The builder checks what the grammar can't: valid dates, ordinals that fit their number, steps that aren't zero.
 
 use pest::iterators::Pair;
 use pest::RuleType;
@@ -232,6 +232,7 @@ fn series(node: &Node) -> R<Series> {
     let end_out = node.children.last().unwrap().is("end_out");
     let endpoints = node.all("endpoint").map(expression).collect::<R<Vec<_>>>()?;
     let step = match node.child("period") {
+        Some(p) if node.child("step_minus").is_some() => period(p)?.times(-1),
         Some(p) => period(p)?,
         None => Period { days: 1, ..Period::default() },
     };
@@ -241,8 +242,8 @@ fn series(node: &Node) -> R<Series> {
     if last.is_none() && end_out {
         return error("an open series ends with ]".into());
     }
-    if !step.is_positive() {
-        return error(format!("step must be positive: {step:?}"));
+    if step.is_zero() {
+        return error(format!("step must not be zero: {step:?}"));
     }
     let on = on(node)?;
     if on.is_some() && step.business == 0 {

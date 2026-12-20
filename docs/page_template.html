@@ -262,6 +262,7 @@
         <tr><td>06/08/2027 + 1W - 2D</td><td>2027-06-13: US notation; one week on, then two days back, left to right</td><td>a date typed as in a US confirmation and adjusted step by step</td></tr>
         <tr><td>2027-06-08, 1.1.2030 + 1Y</td><td>2027-06-08, 2031-01-01: a list, each item evaluated on its own</td><td>unrelated dates in one field, such as the repayments of an irregular loan</td></tr>
         <tr><td>[2027-01-15 : 1Q : 2027-12-31]</td><td>2027-01-15, -04-15, -07-15, -10-15: a range with a step; the end is a bound, not a date</td><td>the quarterly coupon dates of a bond</td></tr>
+        <tr><td>[2029-03-20 : -3M : 2027-03-31] &amp; 2027-03-31</td><td>2027-03-31, -06-20, -09-20, …, 2029-03-20: a negative step counts back from the first endpoint; <code>&amp;</code> adds the effective date, sorted</td><td>a swap schedule generated from its maturity, with a short front stub</td></tr>
         <tr><td>[2027-01-01 : 3M : 2027-12-31] &gt; EOQ &gt; 3RD WED IN MONTH</td><td>2027-03-17, -06-16, -09-15, -12-15: the shifts apply to each element</td><td>the IMM dates of a year, for a futures roll calendar</td></tr>
         <tr><td>2027-06-11 + 1B</td><td>2027-06-14: Friday plus one business day skips the weekend</td><td>next-day settlement (T+1)</td></tr>
         <tr><td>2027-06-08 + 3M &gt; IMM</td><td>2027-09-15: three months on, then the next IMM date</td><td>the maturity of an IMM-dated three-month FX forward or FRA</td></tr>
@@ -284,8 +285,8 @@ condition = "IF" ( WEEKDAY { WEEKDAY }
                  | "{" WEEKDAY { "," WEEKDAY } "}" ) .
 combine  = ( "&amp;" | "\\" ) operand { move } .  <span class="c">(* include, exclude *)</span>
 operand  = date | "{" expr { "," expr } "}" .
-series   = ( "[" | "]" ) endpoint ":" ( period ":" [ endpoint ] | endpoint )
-           ( "]" | "[" ) .             <span class="c">(* ]a, b[: endpoint left out; no end: open *)</span>
+series   = ( "[" | "]" ) endpoint ":" ( [ "-" ] period ":" [ endpoint ] | endpoint )
+           ( "]" | "[" ) .             <span class="c">(* ]a, b[: endpoint left out; no end: open; "-": backward *)</span>
 endpoint = single_date { move } .
 expr     = date { move } .
 move     = ("+" | "-") period
@@ -496,7 +497,7 @@ ORDINAL  = NUM ("ST" | "ND" | "RD" | "TH") .  <span class="c">(* 3RD, one token 
     <p class="lead">
       A schedule says which dates; a rule file says whose dates they are. Its grammar wraps the schedule language in
       declarations. It started in the Lark module as <a href="{{REPO}}date-rule-lark/src/lark_schedule/rules.lark">rules.lark</a>;
-      now all {{TOOL_COUNT}} implementations read rule files with their own tool and pass the 129 cases of
+      now all {{TOOL_COUNT}} implementations read rule files with their own tool and pass the 139 cases of
       <a href="{{REPO}}examples/rules.txt">examples/rules.txt</a>.
     </p>
     <pre><code>rule xnys.juneteenth for juneteenth in exchange:XNYS valid from 2022-01-01 = 19 JUN {SAT - 1D, SUN + 1D}

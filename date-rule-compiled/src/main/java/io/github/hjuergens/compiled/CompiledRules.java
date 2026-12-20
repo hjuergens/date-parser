@@ -34,7 +34,7 @@ public final class CompiledRules {
      *
      * @throws ParseCancellationException on a syntax error
      * @throws java.time.DateTimeException on an invalid date
-     * @throws IllegalArgumentException on a range without positive step
+     * @throws IllegalArgumentException on a range with a zero step
      */
     public static ScheduleSemantics.Rule parse(String text) {
         DateScheduleLexer lexer = new DateScheduleLexer(CharStreams.fromString(text));

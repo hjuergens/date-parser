@@ -236,12 +236,14 @@ public final class ScheduleSemantics {
     /**
      * [first : step : last]: one element of the series, bound by values(), so the shifts after it apply to each;
      * {@code startOut} and {@code endOut} leave an endpoint out (]a : b], [a : b[), a null step is every day; a null last
-     * is an open series [first : step : ], only under a pick, which sets how many elements it yields
+     * is an open series [first : step : ], only under a pick, which sets how many elements it yields; a negative step
+     * counts back from first ([maturity : -3M : effective]), the dates still in ascending order
      */
     public static Expr series(Expr first, TemporalAmount step, Expr last, boolean startOut, boolean endOut) {
         TemporalAmount every = step == null ? Period.ofDays(1) : step;
-        if (!isPositive(every)) {
-            throw new IllegalArgumentException("step must be positive: " + every);
+        int sign = signum(every);
+        if (sign == 0) {
+            throw new IllegalArgumentException("step must not be zero: " + every);
         }
         if (last == null && endOut) {
             throw new IllegalArgumentException("an open series ends with ]");
@@ -254,7 +256,7 @@ public final class ScheduleSemantics {
                     for (int i = 0; i < firsts.size(); i++) {
                         LocalDate a = firsts.get(i), b = lasts.get(i);
                         range(a, every, b, c).stream()
-                                .filter(date -> !(startOut && !date.isAfter(a) || endOut && !date.isBefore(b)))
+                                .filter(date -> !outside(date, a, b, startOut, endOut, sign))
                                 .forEach(dates::add);
                     }
                     return List.copyOf(dates);
@@ -264,6 +266,9 @@ public final class ScheduleSemantics {
             if (last == null) {
                 if (c.limit() == null) {
                     throw new IllegalArgumentException("an open series needs a pick in front of the item");
+                }
+                if (sign < 0) {
+                    throw new IllegalArgumentException("an open series needs a positive step");
                 }
                 List<LocalDate> dates = new ArrayList<>();
                 for (int k = 0; k < c.limit(); k++) {
@@ -276,8 +281,13 @@ public final class ScheduleSemantics {
             }
             LocalDate end = single(last, c);
             return range(start, every, end, c).stream()
-                    .filter(date -> !(startOut && !date.isAfter(start) || endOut && !date.isBefore(end))).toList();
+                    .filter(date -> !outside(date, start, end, startOut, endOut, sign)).toList();
         });
+    }
+
+    /** ]a : step : b[: whether the date is an endpoint left out, a and b in the direction of the step */
+    private static boolean outside(LocalDate date, LocalDate start, LocalDate end, boolean startOut, boolean endOut, int sign) {
+        return startOut && sign * date.compareTo(start) <= 0 || endOut && sign * date.compareTo(end) >= 0;
     }
 
     /** the dates of the event in the year: its rule evaluated with the first of January as base date */
@@ -937,6 +947,29 @@ public final class ScheduleSemantics {
         }
     }
 
+    /** the sign of a step, which has one unit: 0, 1, or -1 for a step back */
+    public static int signum(TemporalAmount step) {
+        if (step instanceof BusinessDays days) {
+            return Integer.signum(days.count());
+        }
+        if (step instanceof FixingDays days) {
+            return Integer.signum(days.count());
+        }
+        Period period = (Period) step;
+        return period.isZero() ? 0 : period.isNegative() ? -1 : 1;
+    }
+
+    /** -3M: the step back */
+    public static TemporalAmount negated(TemporalAmount step) {
+        if (step instanceof BusinessDays days) {
+            return new BusinessDays(-days.count(), days.on());
+        }
+        if (step instanceof FixingDays days) {
+            return new FixingDays(-days.count());
+        }
+        return ((Period) step).negated();
+    }
+
     public static boolean isPositive(TemporalAmount step) {
         if (step instanceof BusinessDays days) {
             return days.count() > 0;
@@ -1007,11 +1040,16 @@ public final class ScheduleSemantics {
         return start.plus(((Period) step).multipliedBy(k));
     }
 
+    /** start + k * step while not past end, in ascending order also for a negative step */
     private static List<LocalDate> range(LocalDate start, TemporalAmount step, LocalDate end, Context context) {
+        int sign = signum(step);
         List<LocalDate> dates = new ArrayList<>();
         for (int k = 0; ; k++) {
             LocalDate date = nth(start, step, k, context);
-            if (date.isAfter(end)) {
+            if (sign * date.compareTo(end) > 0) {
+                if (sign < 0) {
+                    java.util.Collections.reverse(dates);
+                }
                 return dates;
             }
             dates.add(date);

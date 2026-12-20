@@ -984,7 +984,32 @@ static int single(Eval *eval, const Expr *expr, const Ctx *ctx);
 static void collect(Eval *eval, const Item *item, int upto, const Expr *expr, const Ctx *ctx, const int *bindings,
                     int count, const Item *filter, DateList *out);
 
-/* [first : step : last]: first + k * step for k = 0, 1, ... while not after last, without the endpoints left out; the
+/* the sign of a step: -1 counts back from the first endpoint, as a swap schedule from its maturity */
+static int direction(Period step) {
+    return step.months + step.days + step.business + step.fixing < 0 ? -1 : 1;
+}
+
+/* [a : step : b] with "]" at the start or "[" at the end: without that endpoint; a and b in the direction of the step */
+static int outside(const Date *series, int date, int a, int b, int sign) {
+    return (series->start_out && sign * (date - a) <= 0) || (series->end_out && sign * (date - b) >= 0);
+}
+
+/* first + k * step for k = 0, 1, ... while not past last, in ascending order also for a negative step */
+static void expand(Eval *eval, const Date *series, int a, int b, Market *market, const Ctx *ctx, DateList *dates) {
+    int sign = direction(series->step), from = dates->count;
+    for (long long k = 0;; k++) {
+        Period step = { k * series->step.months, k * series->step.days, k * series->step.business, k * series->step.fixing };
+        int date = plus(eval, a, step, 1, market, ctx->fixing);
+        if (sign * (date - b) > 0) break;
+        if (!outside(series, date, a, b, sign)) datelist_push(dates, date);
+    }
+    if (sign < 0)
+        for (int i = from, j = dates->count - 1; i < j; i++, j--) {
+            int t = dates->dates[i]; dates->dates[i] = dates->dates[j]; dates->dates[j] = t;
+        }
+}
+
+/* [first : step : last]: first + k * step for k = 0, 1, ... while not past last, without the endpoints left out; the
  * business days of the step on its own calendar if it has one (rule files) */
 static DateList *elements(Eval *eval, const Date *series, const Ctx *ctx) {
     DateList *dates = temp(eval);
@@ -994,15 +1019,7 @@ static DateList *elements(Eval *eval, const Date *series, const Ctx *ctx) {
         collect(eval, NULL, 0, series->first, ctx, NULL, 0, NULL, firsts);
         collect(eval, NULL, 0, series->last, ctx, NULL, 0, NULL, lasts);
         if (firsts->count > 1 && firsts->count == lasts->count) {
-            for (int i = 0; i < firsts->count; i++) {
-                int a = firsts->dates[i], b = lasts->dates[i];
-                for (long long k = 0;; k++) {
-                    Period step = { k * series->step.months, k * series->step.days, k * series->step.business, k * series->step.fixing };
-                    int date = plus(eval, a, step, 1, market, ctx->fixing);
-                    if (date > b) break;
-                    if (!(series->start_out && date <= a) && !(series->end_out && date >= b)) datelist_push(dates, date);
-                }
-            }
+            for (int i = 0; i < firsts->count; i++) expand(eval, series, firsts->dates[i], lasts->dates[i], market, ctx, dates);
             distinct(dates);
             return dates;
         }
@@ -1010,6 +1027,7 @@ static DateList *elements(Eval *eval, const Date *series, const Ctx *ctx) {
     int first = single(eval, series->first, ctx);
     if (!series->last) {   /* an open series [first : step : ], only under a pick, which sets how many elements it yields */
         if (!ctx->limit) fail(eval, "an open series needs a pick in front of the item");
+        if (direction(series->step) < 0) fail(eval, "an open series needs a positive step");
         for (long long k = 0; k < ctx->limit; k++) {
             Period step = { k * series->step.months, k * series->step.days, k * series->step.business, k * series->step.fixing };
             int date = plus(eval, first, step, 1, market, ctx->fixing);
@@ -1017,13 +1035,8 @@ static DateList *elements(Eval *eval, const Date *series, const Ctx *ctx) {
         }
         return dates;
     }
-    int last = single(eval, series->last, ctx);
-    for (long long k = 0;; k++) {
-        Period step = { k * series->step.months, k * series->step.days, k * series->step.business, k * series->step.fixing };
-        int date = plus(eval, first, step, 1, market, ctx->fixing);
-        if (date > last) return dates;
-        if (!(series->start_out && date <= first) && !(series->end_out && date >= last)) datelist_push(dates, date);
-    }
+    expand(eval, series, first, single(eval, series->last, ctx), market, ctx, dates);
+    return dates;
 }
 
 static void collect(Eval *eval, const Item *item, int upto, const Expr *expr, const Ctx *ctx, const int *bindings,

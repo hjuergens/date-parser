@@ -249,7 +249,10 @@ PRODUCTIONS
                                              boolean startOut = false, endOut = false; .)
   = ( "[" | "]"                           (. startOut = true; .)
     ) Endpoint<out first> ":"
-    ( IF(isStep()) Period<out step> [ On<out on> ] ":"
+    ( "-" Period<out step>                /* a negative step counts back from the first endpoint */
+                                          (. step = ScheduleSemantics.negated(step); .)
+      [ On<out on> ] ":" [ Endpoint<out last> ]
+    | IF(isStep()) Period<out step> [ On<out on> ] ":"
       [ Endpoint<out last> ]              /* none: an open series [SPOT : 1Q : ] */
     | Endpoint<out last>
     )

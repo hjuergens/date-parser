@@ -165,7 +165,11 @@ public final class RuleVisitor extends RuleFileBaseVisitor<Object> {
 
     @Override
     public Object visitSeries(RuleFileParser.SeriesContext ctx) {
-        return ScheduleSemantics.series(value(ctx.first), step(value(ctx.step), on(ctx.on())), value(ctx.last),
+        TemporalAmount step = value(ctx.step);
+        if (ctx.back != null) {   // -3M: counts back from the first endpoint
+            step = ScheduleSemantics.negated(step);
+        }
+        return ScheduleSemantics.series(value(ctx.first), step(step, on(ctx.on())), value(ctx.last),
                 ctx.left.getText().equals("]"), ctx.right.getText().equals("["));
     }
 

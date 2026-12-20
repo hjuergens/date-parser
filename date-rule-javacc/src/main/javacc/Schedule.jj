@@ -111,11 +111,13 @@ ScheduleSemantics.Expr Item() :
  * starts the step (1D) or the end (3 MAR), so the step needs a lookahead of two tokens.
  */
 ScheduleSemantics.Expr Series() :
-{ ScheduleSemantics.Expr first, last = null; TemporalAmount step = null; boolean startOut = false, endOut = false; }
+{ ScheduleSemantics.Expr first, last = null; TemporalAmount step = null; boolean startOut = false, endOut = false, back = false; }
 {
   ( "[" | "]" { startOut = true; } )
   first = Endpoint() ":"
-  ( LOOKAHEAD(2) step = Period() ":" ( last = Endpoint() )?   // none: an open series [SPOT : 1Q : ]
+  ( LOOKAHEAD(2) ( "-" { back = true; } )? step = Period()   // -3M: counts back from first
+    { if (back) step = ScheduleSemantics.negated(step); }
+    ":" ( last = Endpoint() )?   // none: an open series [SPOT : 1Q : ]
   | last = Endpoint()
   )
   ( "]" | "[" { endOut = true; } )

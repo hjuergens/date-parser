@@ -29,8 +29,11 @@ if_day: "DAY" NUM ".." NUM [MONTH]
 
 // [a : step : b] is start + k * step up to b, every day without a step; "]" at the start or "[" at the end leaves
 // that endpoint out (ISO 80000-2); the shifts after a series apply to each element
-series: start_bracket endpoint ":" period ":" [endpoint] end_bracket
+series: start_bracket endpoint ":" step ":" [endpoint] end_bracket
       | start_bracket endpoint ":" endpoint end_bracket -> series_every_day
+// a negative step counts back from the first endpoint: [maturity : -3M : effective]
+?step: period
+     | "-" period -> negative_step
 
 // an endpoint is one date, so it can't be a series: after the last ":" a "]" closes an open series
 endpoint: single_date shift*

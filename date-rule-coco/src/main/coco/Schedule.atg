@@ -99,7 +99,10 @@ PRODUCTIONS
                                              boolean startOut = false, endOut = false; d = ScheduleSemantics.BASE; .)
   = ( "[" | "]"                           (. startOut = true; .)
     ) Endpoint<out first> ":"
-    ( IF(isStep()) Period<out step> ":"
+    ( "-" Period<out step>                /* a negative step counts back from the first endpoint */
+                                          (. step = ScheduleSemantics.negated(step); .)
+      ":" [ Endpoint<out last> ]
+    | IF(isStep()) Period<out step> ":"
       [ Endpoint<out last> ]              /* none: an open series [SPOT : 1Q : ] */
     | Endpoint<out last>
     )

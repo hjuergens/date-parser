@@ -151,17 +151,23 @@ class ScheduleParsers extends RegexParsers {
    *  is a date with several values, like an event: the shifts after it apply to each element */
   def series: Parser[Context => LocalDate] =
     ("[" ^^^ false | "]" ^^^ true) ~ endpoint ~
-      (":" ~> ((period <~ ":") ~ opt(endpoint) ^^ { case p ~ e => (Option(p), e) } | endpoint ^^ (e => (None, Some(e))))) ~
+      (":" ~> ((step <~ ":") ~ opt(endpoint) ^^ { case p ~ e => (Option(p), e) } | endpoint ^^ (e => (None, Some(e))))) ~
       ("]" ^^^ false | "[" ^^^ true) ^^ {
       case startOut ~ first ~ ((step, last)) ~ endOut =>
         require(last.isDefined || !endOut, "an open series ends with ]")
         val every = step.getOrElse(Period.ofDays(1))
-        val positive = every match {
-          case p: Period => !p.isZero && !p.isNegative
-          case BusinessDays(n) => n > 0
-          case FixingDays(n) => n > 0
+        val sign = every match {   // -1 counts back from the first endpoint, as a swap schedule from its maturity
+          case p: Period => if (p.isZero) 0 else if (p.isNegative) -1 else 1
+          case BusinessDays(n) => Integer.signum(n)
+          case FixingDays(n) => Integer.signum(n)
         }
-        require(positive, s"step must be positive: $every")
+        require(sign != 0, s"step must not be zero: $every")
+        require(last.isDefined || sign > 0, "an open series needs a positive step")
+        // not past the end in the direction of the step, ascending also for a negative step; an endpoint left out
+        def within(d: LocalDate, end: LocalDate) = sign * d.compareTo(end) <= 0
+        def ascending(dates: List[LocalDate]) = if (sign < 0) dates.reverse else dates
+        def outside(d: LocalDate, a: LocalDate, b: LocalDate) =
+          startOut && sign * d.compareTo(a) <= 0 || endOut && sign * d.compareTo(b) >= 0
         def times(k: Int): TemporalAmount = every match {
           case p: Period => p.multipliedBy(k)
           case BusinessDays(n) => BusinessDays(k * n)
@@ -172,8 +178,8 @@ class ScheduleParsers extends RegexParsers {
             .filter { case (fs, ls) => fs.size > 1 && fs.size == ls.size }
           pairs match {   // one range per occurrence: [@E - 3D : @E + 1D]
             case Some((fs, ls)) => fs.zip(ls).flatMap { case (a, b) =>
-              Iterator.from(0).map(k => plus(a, times(k), 1, c.market, c.fixing)).takeWhile(!_.isAfter(b))
-                .filterNot(d => startOut && !d.isAfter(a) || endOut && !d.isBefore(b)).toList
+              ascending(Iterator.from(0).map(k => plus(a, times(k), 1, c.market, c.fixing)).takeWhile(within(_, b))
+                .filterNot(outside(_, a, b)).toList)
             }.distinct.sortWith(_.isBefore(_))
             case None =>
           val start = single(first, c)
@@ -181,8 +187,7 @@ class ScheduleParsers extends RegexParsers {
           last match {
             case Some(lastExpr) =>
               val end = single(lastExpr, c)
-              elements.takeWhile(!_.isAfter(end))
-                .filterNot(d => startOut && !d.isAfter(start) || endOut && !d.isBefore(end)).toList
+              ascending(elements.takeWhile(within(_, end)).filterNot(outside(_, start, end)).toList)
             case None =>   // an open series [first : step : ], only under a pick, which sets how many elements it yields
               val limit = c.limit.getOrElse(throw new IllegalArgumentException("an open series needs a pick in front of the item"))
               elements.take(limit).filterNot(d => startOut && !d.isAfter(start)).toList
@@ -190,6 +195,14 @@ class ScheduleParsers extends RegexParsers {
           }
         })
     }
+
+  /** a negative step counts back from the first endpoint: [maturity : -3M : effective] */
+  def step: Parser[TemporalAmount] = opt("-") ~ period ^^ {
+    case None ~ p => p
+    case Some(_) ~ (p: Period) => p.negated()
+    case Some(_) ~ BusinessDays(n) => BusinessDays(-n)
+    case Some(_) ~ FixingDays(n) => FixingDays(-n)
+  }
 
   /** an endpoint is one date, so it can't be a series: after the last ":" a "]" closes an open series */
   def endpoint: Parser[Context => LocalDate] = singleDate ~ rep(shift) ^^ {
@@ -523,7 +536,7 @@ object ScheduleParsers {
   /**
    * The rule of a schedule; evaluate it with a [[Context]].
    *
-   * @throws IllegalArgumentException on a syntax error or a range without positive step
+   * @throws IllegalArgumentException on a syntax error or a range with a zero step
    * @throws java.time.DateTimeException on an invalid date
    */
   def parse(text: String): Context => List[LocalDate] = {

@@ -131,7 +131,7 @@ operand
 
 // a step in business days may name its calendar: [a : 1B ON cal : b]
 series
-    : left=('[' | ']') first=endpoint ':' (step=period stepOn=on? ':' last=endpoint? | last=endpoint) right=(']' | '[')
+    : left=('[' | ']') first=endpoint ':' (minus='-'? step=period stepOn=on? ':' last=endpoint? | last=endpoint) right=(']' | '[')
     ;
 
 endpoint

@@ -366,6 +366,19 @@ ORDINAL  = NUM ("ST" | "ND" | "RD" | "TH") .  <span class="c">(* 3RD, one token 
       reaches 0, 90, 180 and 270 degrees, <code>SOLARTERM 5</code> is Qingming (the Chinese solar terms, counted from Lichun at 315 degrees),
       in UTC or in the offset after it: <code>EQUINOX MAR UTC+9</code> is Japan's Vernal Equinox Day. Every tool computes them after Meeus.
     </p>
+    <p class="note">Common mistakes with business days, and how a rule avoids them:</p>
+    <ul class="note">
+      <li><strong>Weekends only for a real trade.</strong> Without a market only Saturdays and Sundays are skipped; a trade needs the
+        holidays of its financial centres and settlement systems: <code>&gt; MODFOLLOWING ON settlement_system:TARGET2</code>.</li>
+      <li><strong>Modified Following is not the end-of-month rule.</strong> <code>&gt; MODFOLLOWING</code> adjusts one date;
+        <code>[T : 3M : T + 2Y] &gt; EOM</code> generates a schedule on month ends.</li>
+      <li><strong>A late payment is not more interest.</strong> Whether the accrual period changes is the contract's question; a rule
+        gives the dates only.</li>
+      <li><strong>Not every date moves together.</strong> Payments, fixings and period ends each get their own rule: a payment
+        <code>&gt; MODFOLLOWING ON sofr_fixing + 2B ON sofr_fixing</code>, a fixing <code>- 2B ON settlement_system:TARGET2</code>.</li>
+      <li><strong>Counting is not rolling.</strong> <code>+ 2B</code> counts two business days (a lag); <code>&gt; FOLLOWING</code>
+        moves to a business day only if the date isn't one (an adjustment).</li>
+    </ul>
   </section>
 
   <section aria-labelledby="try">

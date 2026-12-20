@@ -210,6 +210,7 @@
   .play-out pre { margin-top: 8px; padding: 8px 12px; }
   .play-out mark { background: color-mix(in srgb, var(--err) 25%, transparent); color: inherit; border-bottom: 2px solid var(--err); }
   .play-status { color: var(--muted); font-size: 0.9rem; margin: 0 0 6px; }
+  .play-ics { margin-top: 10px; }
   .play-tree { margin-top: 16px; }
   .play-tree summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; }
   .play-tree .tree { overflow-x: auto; margin-top: 8px; }
@@ -384,7 +385,7 @@ ORDINAL  = NUM ("ST" | "ND" | "RD" | "TH") .  <span class="c">(* 3RD, one token 
   <section aria-labelledby="try">
     <h2 id="try">Try it</h2>
     <p class="lead">The Peggy parser of this project, running in your browser: type a schedule, pick the base date <code>T</code> and a market,
-      and the dates appear as you type, with the syntax tree the parser built: the categories are the rules of the grammar, the words
+      and the dates appear as you type (<em>Download .ics</em> saves them as all-day events for a calendar app), with the syntax tree the parser built: the categories are the rules of the grammar, the words
       the input. Its bracket notation below the tree can be pasted into a syntax tree generator. The markets and events are the ones of the
       test cases; a click on a test case below loads it here.</p>
     <div class="play" id="play">
@@ -3044,6 +3045,38 @@ _ "whitespace"
     }
     out.addEventListener('toggle', function (e) { if (e.target.classList.contains('play-tree')) treeOpen = e.target.open; }, true);
 
+    // the dates as all-day events of an iCalendar file (RFC 5545), for a one-time import into a calendar app
+    function icsText(value) {
+      return value.replace(/[\\;,]/g, function (c) { return '\\' + c; }).replace(/\r?\n/g, '\\n');
+    }
+    function icsFold(line) {   // lines of at most 75 octets, continued with a space
+      var bytes = new TextEncoder(), parts = [], part = '';
+      Array.from(line).forEach(function (c) {
+        if (bytes.encode(part + c).length > (parts.length ? 74 : 75)) { parts.push(part); part = ''; }
+        part += c;
+      });
+      parts.push(part);
+      return parts.join('\r\n ');
+    }
+    function downloadIcs(schedule, dates) {
+      var compact = function (d) { return iso(d).replace(/-/g, ''); };
+      var stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+      var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//date-parser//schedule playground//EN', 'CALSCALE:GREGORIAN'];
+      dates.forEach(function (d, i) {
+        var next = new Date(Date.UTC(d.year, d.month - 1, d.day + 1));
+        lines.push('BEGIN:VEVENT', 'UID:' + compact(d) + '-' + i + '-' + stamp + '@date-parser', 'DTSTAMP:' + stamp,
+          'DTSTART;VALUE=DATE:' + compact(d),
+          'DTEND;VALUE=DATE:' + compact({ year: next.getUTCFullYear(), month: next.getUTCMonth() + 1, day: next.getUTCDate() }),
+          'SUMMARY:' + icsText(schedule), 'TRANSP:TRANSPARENT', 'END:VEVENT');
+      });
+      lines.push('END:VCALENDAR');
+      var link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([lines.map(icsFold).join('\r\n') + '\r\n'], { type: 'text/calendar' }));
+      link.download = 'schedule.ics';
+      link.click();
+      setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
+    }
+
     function run() {
       var text = input.value;
       var base = baseInput.value ? baseInput.value.split('-').map(Number) : null;
@@ -3063,7 +3096,10 @@ _ "whitespace"
         var dates = rule(context);
         out.innerHTML = dates.length === 0 ? '<p class="none">no date</p>'
           : '<p class="play-status">' + dates.length + (dates.length === 1 ? ' date' : ' dates') + '</p><ul class="dates">'
-            + dates.map(function (d) { return '<li><small>' + weekday(d) + '</small><span class="date">' + iso(d) + '</span></li>'; }).join('') + '</ul>';
+            + dates.map(function (d) { return '<li><small>' + weekday(d) + '</small><span class="date">' + iso(d) + '</span></li>'; }).join('') + '</ul>'
+            + '<button type="button" class="play-ics" id="play-ics">Download .ics</button>';
+        var button = document.getElementById('play-ics');
+        if (button) button.addEventListener('click', function () { downloadIcs(text.trim(), dates); });
       } catch (e) {
         out.innerHTML = '<p class="err">error: ' + escape(e.message || String(e)) + '</p>';
       }

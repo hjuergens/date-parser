@@ -39,7 +39,8 @@ command.
 
 `npm run build` writes `dist/server.mjs`, the file published to npm: the rule-file parser generated ahead of time from
 the grammars of date-rule-peg, bundled with esbuild together with the MCP SDK, zod and lunar-javascript, so the package
-has no runtime dependencies. `npm pack` and `npm publish` build it first. Building needs Node 22 (Peggy).
+has no runtime dependencies. `npm pack` and `npm publish` build it first. Building needs Node 22 (Peggy); with an older Node, build elsewhere and
+publish with `--ignore-scripts`.
 
 `npm test` (or `mise run test:mcp`) builds, then starts both the source and the bundle and calls each tool through the
 SDK's MCP client.

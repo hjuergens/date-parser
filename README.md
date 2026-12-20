@@ -51,7 +51,7 @@ atomically and reloaded when it is saved, in Java and without HotSwap or JVMTI.
 [ASM](https://asm.ow2.io/): one class per rule, loaded by a class loader of its own, so a replaced rule is unloaded with
 its loader (6113 TestNG).
 [date-rule-mcp](date-rule-mcp/README.md) is an MCP server on the Peggy parser: an AI client can evaluate schedules,
-check syntax and list the dates of a rule.
+check syntax and list the dates of a rule. It is on npm: `claude mcp add date-rule -- npx -y date-rule-mcp`.
 
 Each module also implements the [shared schedule example](#shared-example-schedule), so all thirteen implementations
 can be compared on the same language. Each module README has a section on how its tool handles it.

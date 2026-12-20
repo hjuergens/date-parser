@@ -557,10 +557,9 @@ rule sa.eid_al_fitr for eid_al_fitr in country:SA
       <li><strong><code>rule_dates</code></strong>
         <p>The dates of one rule in a year, with the kind of day and the scenario of <code>ONE OF</code> alternatives.</p></li>
     </ul>
-    <pre><code>cd date-parser/date-rule-mcp &amp;&amp; npm ci
-claude mcp add date-rule -- node "$PWD/server.mjs"   <span class="c"># or the same command in any MCP client</span></code></pre>
-    <p><code>npm run build</code> bundles it into one file without runtime dependencies (<code>dist/server.mjs</code>, Node 20 or later),
-      ready to be published as an npm package.</p>
+    <pre><code>claude mcp add date-rule -- npx -y date-rule-mcp   <span class="c"># or npx -y date-rule-mcp in any MCP client</span></code></pre>
+    <p>The <a href="https://www.npmjs.com/package/date-rule-mcp">npm package</a> is one file without runtime dependencies
+      (Node 20 or later); nothing needs to be cloned.</p>
   </section>
 
   <section aria-labelledby="run">

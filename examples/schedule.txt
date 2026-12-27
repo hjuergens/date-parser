@@ -59,8 +59,9 @@
 #
 # Lunar months: "1 SHAWWAL" (Hijri, Umm al-Qura), "10 TISHRI" (Hebrew; ADAR is Adar I in a leap year, ADARII
 # Adar II) and "1 ZHENGYUE" (Chinese, without leap months) are the day of that month in the Gregorian year of the
-# base date: both when it falls there twice ("1 RAMADAN" in 2030), an error if not at all; where one date is needed
-# (an anchor of NEXT or PREV) twice is an error too. Their names are month names: "3 MON SHAWWAL" is an error.
+# base date: both when it falls there twice ("1 RAMADAN" in 2030), an error if not at all; in a set of
+# dates ("> {1 SHAWWAL, 1 MAY}") twice is an error too. "> NEXT 1 SHAWWAL" and "> PREV 1 SHAWWAL" take the nearest one after
+# or before the date, also when a year has two of them or none. Their names are month names: "3 MON SHAWWAL" is an error.
 # Equinoxes, solstices and solar terms: "EQUINOX MAR", "SOLSTICE JUN", "EQUINOX SEP" and "SOLSTICE DEC" are the days on which
 # the sun's apparent longitude reaches 0, 90, 180 and 270 degrees, "SOLARTERM 1" to "SOLARTERM 24" those of the Chinese solar
 # terms, counted from Lichun (315 degrees; SOLARTERM 5 is Qingming, 15 degrees), all in the Gregorian year of the base
@@ -307,6 +308,19 @@ TOM => error
 [2025-01-01] 1 ZHENGYUE => 2025-01-29
 [2025-01-01] 1 ZHENGYUE - 1D => 2025-01-28
 [2025-06-01] T > NEXT 1 ZHENGYUE => 2026-02-17
+[2032-06-01] T > NEXT 1 SHAWWAL => 2033-01-02
+[2033-01-02] T > NEXT 1 SHAWWAL => 2033-12-23
+[2033-06-01] T > NEXT 1 SHAWWAL => 2033-12-23
+[2033-12-23] T > NEXT 1 SHAWWAL => 2034-12-12
+[2032-06-01] T > NEXT 2ND 1 SHAWWAL => 2033-12-23
+[2034-01-15] T > PREV 1 SHAWWAL => 2033-12-23
+[2033-12-23] T > PREV 1 SHAWWAL => 2033-01-02
+[2016-12-29] T > NEXT 1 LAYUE => 2018-01-17
+[2018-01-17] T > PREV 1 LAYUE => 2016-12-29
+[2024-06-01] T > NEXT 1 ADARII => 2027-03-10
+[2026-06-01] T > NEXT 30 RAMADAN => 2030-02-03
+[2026-06-01] T > NEXT 31 RAMADAN => error
+[2033-01-01] T > {1 SHAWWAL, 1 MAY} => error
 [2025-01-01] 3 MON SHAWWAL => error
 [2025-01-01] T > SPOT TISHRI => error
 

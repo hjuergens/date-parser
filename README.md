@@ -26,19 +26,19 @@ Planned additions are in [TODO.md](docs/TODO.md).
 
 | Module | Technology | Parser type | Language | What works | Tests |
 |---|---|---|---|---|---|
-| [date-rule-antlr-java](date-rule-antlr-java/README.md) | ANTLR 4.13 | ALL(*) (adaptive LL) | Java | The shared example with actions; its `ScheduleSemantics` is the one the other JVM modules copy, and [date-rule-runtime](date-rule-runtime/README.md) builds on it | 6257 TestNG |
-| [date-rule-combinators](date-rule-combinators/README.md) | Scala parser combinators 2.x | Recursive descent with backtracking | Scala 2.13, `java.time` | The shared example, scannerless | 6257 ScalaTest + 4 JUnit |
-| [date-rule-coco](date-rule-coco/README.md) | Coco/R | LL(1) | Java | The shared example, LL(1) without warnings | 6257 TestNG |
-| [date-rule-javacc](date-rule-javacc/README.md) | JavaCC (ParserGeneratorCC) | LL(k) | Java | The shared example | 6257 JUnit |
-| [date-rule-sablecc](date-rule-sablecc/README.md) | SableCC 2 | LALR(1) with typed AST | Java | The shared example; the grammar only builds the tree, an evaluator walks it | 6257 TestNG |
-| [date-rule-cup-jflex](date-rule-cup-jflex/README.md) | JFlex 1.9 + CUP 11b | LALR(1) | Java | The shared example | 6257 TestNG |
-| [date-rule-bison](date-rule-bison/README.md) | GNU Bison 3 (Java skeleton) | LALR(1) | Java | The shared example. **Requires `bison`**; the module is empty without it | 6257 TestNG |
-| [date-rule-flex-bison](date-rule-flex-bison/README.md) | Flex 2.6 + GNU Bison 3.8 (C skeleton) | LALR(1) | C11, Go via SWIG | The shared example; reentrant scanner and pure parser, the actions build a syntax tree that a C evaluator walks. A SWIG binding runs it from Go. Builds in Docker | 6252 cases + 6112 Go subtests |
-| [date-rule-peg](date-rule-peg/README.md) | Peggy (PEG.js successor) | PEG (packrat) | JavaScript | The shared example; also runs in the browser playground of the site | 6257 `node:test` |
-| [date-rule-pest](date-rule-pest/README.md) | pest 2.9 | PEG (ordered choice) | Rust | The shared example and rule files: two grammars built into one syntax tree, which an interpreter evaluates | 6275 cases in `cargo test` |
-| [date-rule-lark](date-rule-lark/README.md) | Lark 1.3 | Earley and LALR(1), one grammar | Python | The shared example, every case with both algorithms | 12393 pytest |
-| [date-rule-antlr-python](date-rule-antlr-python/README.md) | ANTLR 4.13, Python target | ALL(*) (adaptive LL) | Python | The shared example; grammar without actions, plus a visitor | 6252 pytest |
-| [date-rule-instaparse](date-rule-instaparse/README.md) | instaparse 1.5 | GLL (any context-free grammar) | Clojure 1.12 | The shared example; EBNF grammar read at run time, `insta/transform` onto the shared Java helper | 6257 TestNG |
+| [date-rule-antlr-java](date-rule-antlr-java/README.md) | ANTLR 4.13 | ALL(*) (adaptive LL) | Java | The shared example with actions; its `ScheduleSemantics` is the one the other JVM modules copy, and [date-rule-runtime](date-rule-runtime/README.md) builds on it | 6270 TestNG |
+| [date-rule-combinators](date-rule-combinators/README.md) | Scala parser combinators 2.x | Recursive descent with backtracking | Scala 2.13, `java.time` | The shared example, scannerless | 6270 ScalaTest + 4 JUnit |
+| [date-rule-coco](date-rule-coco/README.md) | Coco/R | LL(1) | Java | The shared example, LL(1) without warnings | 6270 TestNG |
+| [date-rule-javacc](date-rule-javacc/README.md) | JavaCC (ParserGeneratorCC) | LL(k) | Java | The shared example | 6270 JUnit |
+| [date-rule-sablecc](date-rule-sablecc/README.md) | SableCC 2 | LALR(1) with typed AST | Java | The shared example; the grammar only builds the tree, an evaluator walks it | 6270 TestNG |
+| [date-rule-cup-jflex](date-rule-cup-jflex/README.md) | JFlex 1.9 + CUP 11b | LALR(1) | Java | The shared example | 6270 TestNG |
+| [date-rule-bison](date-rule-bison/README.md) | GNU Bison 3 (Java skeleton) | LALR(1) | Java | The shared example. **Requires `bison`**; the module is empty without it | 6270 TestNG |
+| [date-rule-flex-bison](date-rule-flex-bison/README.md) | Flex 2.6 + GNU Bison 3.8 (C skeleton) | LALR(1) | C11, Go via SWIG | The shared example; reentrant scanner and pure parser, the actions build a syntax tree that a C evaluator walks. A SWIG binding runs it from Go. Builds in Docker | 6265 cases + 6125 Go subtests |
+| [date-rule-peg](date-rule-peg/README.md) | Peggy (PEG.js successor) | PEG (packrat) | JavaScript | The shared example; also runs in the browser playground of the site | 6270 `node:test` |
+| [date-rule-pest](date-rule-pest/README.md) | pest 2.9 | PEG (ordered choice) | Rust | The shared example and rule files: two grammars built into one syntax tree, which an interpreter evaluates | 6288 cases in `cargo test` |
+| [date-rule-lark](date-rule-lark/README.md) | Lark 1.3 | Earley and LALR(1), one grammar | Python | The shared example, every case with both algorithms | 12419 pytest |
+| [date-rule-antlr-python](date-rule-antlr-python/README.md) | ANTLR 4.13, Python target | ALL(*) (adaptive LL) | Python | The shared example; grammar without actions, plus a visitor | 6265 pytest |
+| [date-rule-instaparse](date-rule-instaparse/README.md) | instaparse 1.5 | GLL (any context-free grammar) | Clojure 1.12 | The shared example; EBNF grammar read at run time, `insta/transform` onto the shared Java helper | 6270 TestNG |
 
 The modules hold only the shared example. Earlier experiments (Joda-Time periods and term structures in ANTLR,
 natural-language rules with Scala combinators, a Pascal lexer, a calculator, brace matching, arithmetic, range lists,
@@ -49,7 +49,7 @@ schedule language (`rule @IMMH = T > NEXT 3 WED MAR`, `assert @IMMH [2026-11-02 
 atomically and reloaded when it is saved, in Java and without HotSwap or JVMTI.
 [date-rule-compiled](date-rule-compiled/README.md) compiles a rule of the same grammar to JVM bytecode with
 [ASM](https://asm.ow2.io/): one class per rule, loaded by a class loader of its own, so a replaced rule is unloaded with
-its loader (6113 TestNG).
+its loader (6126 TestNG).
 [date-rule-mcp](date-rule-mcp/README.md) is an MCP server on the Peggy parser: an AI client can evaluate schedules,
 check syntax and list the dates of a rule. It is on npm: `claude mcp add date-rule -- npx -y date-rule-mcp`.
 
@@ -183,7 +183,8 @@ holiday catalog: `4 JUL` (day of month), `3 MON JAN` (n-th weekday), `LAST MON M
 and `EASTER` (Western) are dates in the year of the base date; an observance `{SAT - 1D, SUN + 1D}` shifts a date by the first item for
 its weekday (the items don't chain). Days or weekdays that don't exist in that year (`29 FEB` in 2025, `5 MON FEB`) are errors at evaluation.
 Months of the Hijri (Umm al-Qura), Hebrew and Chinese calendars are month names too: `1 SHAWWAL` is the day in the Gregorian year of the
-base date, and an error if it falls there twice (a Hijri date does about every 33 years) or not at all. `ADAR` is Adar I in a Hebrew leap
+base date: both days if it falls there twice (a Hijri date does about every 33 years), and an error if not at all. `T > NEXT 1 SHAWWAL`
+is the first one after the date, in whichever year that is. `ADAR` is Adar I in a Hebrew leap
 year, `ADARII` Adar II; Chinese leap months have no name. `24 DEC IF MON TUE WED THU` keeps the date only on these weekdays: a list item
 without a date is left out, so a rule can apply in some years and not in others.
 `EQUINOX MAR`, `SOLSTICE JUN`, `EQUINOX SEP` and `SOLSTICE DEC` are the days on which the sun's apparent longitude reaches 0, 90,
@@ -233,7 +234,7 @@ A name that isn't declared is an error, and so is an event with several dates at
 once per date of its event: the event's date throws until the item binds it, which needs no change to how the thirteen grammars build
 expressions.
 
-All implementations are tested against the same 579 cases in [examples/schedule.txt](examples/schedule.txt),
+All implementations are tested against the same 592 cases in [examples/schedule.txt](examples/schedule.txt),
 including invalid dates and syntax errors, 2186 cases in [examples/catalog.txt](examples/catalog.txt) and 3347 in
 [examples/date-holidays.txt](examples/date-holidays.txt). Each module has a test that reads all three files.
 [examples/rules.txt](examples/rules.txt) holds 140 cases for rule files (declarations around the schedule language, see

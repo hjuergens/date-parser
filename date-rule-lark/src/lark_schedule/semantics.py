@@ -306,6 +306,7 @@ def month_day(day, month):
     if month not in MONTHS:
         annual = lambda year: lunar(day, month, year)  # noqa: E731
         annual.every = lambda year: lunar_dates(day, month, year)
+        annual.nearest = lambda d, direction: nearest_lunar(day, month, d, direction)
         return annual
     return lambda year: date(year, MONTHS.index(month) + 1, day)
 
@@ -321,7 +322,7 @@ def _chinese(year, month, day):
 
 
 def lunar(day, month, year):
-    """the day of a Hijri, Hebrew or Chinese month in the Gregorian year, where one date is needed (an anchor, a
+    """the day of a Hijri, Hebrew or Chinese month in the Gregorian year, where one date is needed (a set of dates, a
     condition); an error if it occurs twice or not at all"""
     hits = lunar_dates(day, month, year)
     if len(hits) != 1:
@@ -332,6 +333,24 @@ def lunar(day, month, year):
 def lunar_dates(day, month, year):
     """the days of a Hijri, Hebrew or Chinese month in the Gregorian year: one, or two when the lunar year is shorter
     than the Gregorian one (1 RAMADAN in 2030: 5 January and 26 December); an error if there is none"""
+    hits = _lunar_hits(day, month, year)
+    if not hits:
+        raise ValueError(f"{day} {month} occurs 0 times in {year}")
+    return hits
+
+
+def nearest_lunar(day, month, d, direction):
+    """the nearest occurrence strictly after (direction 1) or before (-1) d: a year can have two or none, and the 30th
+    of a month can be missing for more than ten years"""
+    for i in range(21):
+        found = [hit for hit in _lunar_hits(day, month, d.year + i * direction) if (hit > d if direction > 0 else hit < d)]
+        if found:
+            return found[0 if direction > 0 else -1]
+    raise ValueError(f"no {day} {month} {'after' if direction > 0 else 'before'} {d}")
+
+
+def _lunar_hits(day, month, year):
+    """as lunar_dates, but empty if there is none"""
     if month in HIJRI:
         first, last = (Gregorian(year, m, d).to_hijri().year for m, d in ((1, 1), (12, 31)))
         candidates = [lambda y=y: Hijri(y, HIJRI.index(month) + 1, day).to_gregorian() for y in range(first, last + 1)]
@@ -347,8 +366,6 @@ def lunar_dates(day, month, year):
             continue
         if d.year == year:
             hits.append(d)
-    if not hits:
-        raise ValueError(f"{day} {month} occurs 0 times in {year}")
     return sorted(hits)
 
 
@@ -511,6 +528,10 @@ def in_year(annual):
 
 # anchors of > NEXT and > PREV: the first match strictly after (direction 1) or before (-1) a date
 def annual_anchor(annual):
+    nearest = getattr(annual, "nearest", None)
+    if nearest is not None:
+        return lambda d, direction, context: nearest(d, direction)
+
     def find(d, direction, context):
         match = annual(d.year)
         return match if (match > d if direction > 0 else match < d) else annual(d.year + direction)

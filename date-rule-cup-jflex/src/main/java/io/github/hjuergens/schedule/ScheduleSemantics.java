@@ -337,7 +337,7 @@ public final class ScheduleSemantics {
         LocalDate in(int year);
     }
 
-    /** a day of a lunar month: one date where one is needed (an anchor), else every date in the year (all) */
+    /** a day of a lunar month: one date where one is needed (a set of dates), else every date in the year (all) */
     private record LunarAnnual(int day, String month) implements Annual {
         public LocalDate in(int year) {
             return lunar(day, month, year);
@@ -345,6 +345,18 @@ public final class ScheduleSemantics {
 
         List<LocalDate> all(int year) {
             return lunarDates(day, month, year);
+        }
+
+        /** the nearest occurrence strictly after (direction 1) or before (-1) the date: a year can have two or none */
+        LocalDate nearest(LocalDate date, int direction) {
+            for (int i = 0; i <= LUNAR_SEARCH_YEARS; i++) {
+                List<LocalDate> found = lunarHits(day, month, date.getYear() + i * direction).stream()
+                        .filter(hit -> Integer.signum(hit.compareTo(date)) == direction).toList();
+                if (!found.isEmpty()) {
+                    return found.get(direction > 0 ? 0 : found.size() - 1);
+                }
+            }
+            throw new java.time.DateTimeException("no " + day + " " + month + (direction > 0 ? " after " : " before ") + date);
         }
     }
 
@@ -422,8 +434,8 @@ public final class ScheduleSemantics {
     private static final Map<String, List<LocalDate>> LUNAR_DATES = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
-     * the day of a Hijri (Umm al-Qura), Hebrew or Chinese month in the Gregorian year, where one date is needed (an
-     * anchor); an error if it occurs twice or not at all
+     * the day of a Hijri (Umm al-Qura), Hebrew or Chinese month in the Gregorian year, where one date is needed (a
+     * set of dates); an error if it occurs twice or not at all
      */
     private static LocalDate lunar(int day, String month, int year) {
         List<LocalDate> hits = lunarDates(day, month, year);
@@ -438,7 +450,16 @@ public final class ScheduleSemantics {
      * the Gregorian one (1 RAMADAN in 2030: 5 January and 26 December); an error if there is none
      */
     private static List<LocalDate> lunarDates(int day, String month, int year) {
-        List<LocalDate> hits = LUNAR_DATES.computeIfAbsent(day + " " + month + " " + year, key -> {
+        List<LocalDate> hits = lunarHits(day, month, year);
+        if (hits.isEmpty()) {
+            throw new java.time.DateTimeException(day + " " + month + " occurs 0 times in " + year);
+        }
+        return hits;
+    }
+
+    /** as lunarDates, but empty if there is none */
+    private static List<LocalDate> lunarHits(int day, String month, int year) {
+        return LUNAR_DATES.computeIfAbsent(day + " " + month + " " + year, key -> {
             Calendar hebrew = new HebrewCalendar();
             List<LocalDate> found = new ArrayList<>();
             for (LocalDate date = LocalDate.of(year, 1, 1); date.getYear() == year; date = date.plusDays(1)) {
@@ -448,10 +469,6 @@ public final class ScheduleSemantics {
             }
             return List.copyOf(found);
         });
-        if (hits.isEmpty()) {
-            throw new java.time.DateTimeException(day + " " + month + " occurs 0 times in " + year);
-        }
-        return hits;
     }
 
     // ICU's Hebrew months start with Tishri; ADAR_1 (5) only exists in a leap year, where ADAR (6) is Adar II
@@ -648,7 +665,13 @@ public final class ScheduleSemantics {
         LocalDate from(LocalDate date, int direction, Context context);
     }
 
+    /** how many years NEXT and PREV look for a lunar date: the 30th of a month can be missing for more than ten */
+    private static final int LUNAR_SEARCH_YEARS = 20;
+
     public static Anchor annual(Annual annual) {
+        if (annual instanceof LunarAnnual lunar) {
+            return (date, direction, context) -> lunar.nearest(date, direction);
+        }
         return (date, direction, context) -> {
             LocalDate match = annual.in(date.getYear());
             return Integer.signum(match.compareTo(date)) == direction ? match : annual.in(date.getYear() + direction);

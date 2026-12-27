@@ -217,6 +217,7 @@
     if (!MONTHS.includes(month)) {
       const annual = (year) => lunar(day, month, year, Solar);
       annual.every = (year) => lunarDates(day, month, year, Solar);   // a lunar date can fall twice in a year
+      annual.nearest = (d, direction) => nearestLunar(day, month, d, direction, Solar);
       return annual;
     }
     return (year) => date(year, MONTHS.indexOf(month) + 1, day);
@@ -288,7 +289,7 @@
     return { month: INTL_HEBREW[parts.month], day: Number(parts.day) };
   }
 
-  // the day of a lunar month in the Gregorian year, where one date is needed (an anchor); an error if it occurs twice
+  // the day of a lunar month in the Gregorian year, where one date is needed (a set of dates); an error if it occurs twice
   // or not at all
   function lunar(day, month, year, Solar) {
     const hits = lunarDates(day, month, year, Solar);
@@ -299,12 +300,28 @@
   // the days of a lunar month in the Gregorian year: one, or two when the lunar year is shorter than the Gregorian one
   // (1 RAMADAN in 2030: 5 January and 26 December); an error if there is none
   function lunarDates(day, month, year, Solar) {
+    const hits = lunarHits(day, month, year, Solar);
+    if (hits.length === 0) throw new RangeError(`${day} ${month} occurs 0 times in ${year}`);
+    return hits;
+  }
+
+  // the nearest occurrence strictly after (direction 1) or before (-1) d: a year can have two or none, and the 30th of
+  // a month can be missing for more than ten years
+  function nearestLunar(day, month, d, direction, Solar) {
+    for (let i = 0; i <= 20; i++) {
+      const found = lunarHits(day, month, d.year + i * direction, Solar).filter((hit) => Math.sign(compare(hit, d)) === direction);
+      if (found.length) return found.at(direction > 0 ? 0 : -1);
+    }
+    throw new RangeError(`no ${day} ${month} ${direction > 0 ? 'after' : 'before'} the date`);
+  }
+
+  // as lunarDates, but empty if there is none
+  function lunarHits(day, month, year, Solar) {
     const hits = [];
     for (let d = date(year, 1, 1); d.year === year; d = plusDays(d, 1)) {
       const md = lunarMonthDay(d, month, Solar);
       if (md.month === month && md.day === day) hits.push(d);
     }
-    if (hits.length === 0) throw new RangeError(`${day} ${month} occurs 0 times in ${year}`);
     return hits;
   }
 
@@ -417,6 +434,7 @@
 
   // anchors of > NEXT and > PREV: the first match strictly after (direction 1) or before (-1) d
   function annualAnchor(annual) {
+    if (annual.nearest) return annual.nearest;
     return (d, direction) => {
       const match = annual(d.year);
       return Math.sign(compare(match, d)) === direction ? match : annual(d.year + direction);

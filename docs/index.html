@@ -240,11 +240,11 @@
     <h1>Thirteen parsers, one date language</h1>
     <p class="lead">
       The same small language for dates, periods and ranges, implemented with thirteen parser generators and
-      parser libraries, from LL(1) to LALR(1), Earley, GLL and PEG. Every implementation passes the same 579 test cases.
+      parser libraries, from LL(1) to LALR(1), Earley, GLL and PEG. Every implementation passes the same 592 test cases.
     </p>
     <ul class="stats">
       <li><strong>13</strong><span>implementations, 7 languages</span></li>
-      <li><strong>579</strong><span>shared test cases</span></li>
+      <li><strong>592</strong><span>shared test cases</span></li>
       <li><strong>0</strong><span>grammar conflicts</span></li>
       <li><strong>1</strong><span>specification file</span></li>
     </ul>
@@ -362,7 +362,7 @@ ORDINAL  = NUM ("ST" | "ND" | "RD" | "TH") .  <span class="c">(* 3RD, one token 
       month, quarter, half year or year,
       and <code>&gt; FOLLOWING</code>, <code>&gt; PRECEDING</code> and <code>&gt; MODFOLLOWING</code> to a business day of the market.
       Hijri (Umm al-Qura), Hebrew and Chinese months are month names too: <code>1 SHAWWAL</code> is the day in the year of <code>T</code>,
-      an error if it falls there twice or not at all. <code>24 DEC IF MON TUE WED THU</code> keeps a date only on these weekdays.
+      both days if it falls there twice, an error if not at all. <code>24 DEC IF MON TUE WED THU</code> keeps a date only on these weekdays.
       <code>EQUINOX MAR</code>, <code>SOLSTICE JUN</code>, <code>EQUINOX SEP</code> and <code>SOLSTICE DEC</code> are the days on which the sun
       reaches 0, 90, 180 and 270 degrees, <code>SOLARTERM 5</code> is Qingming (the Chinese solar terms, counted from Lichun at 315 degrees),
       in UTC or in the offset after it: <code>EQUINOX MAR UTC+9</code> is Japan's Vernal Equinox Day. Every tool computes them after Meeus.
@@ -1537,6 +1537,19 @@ observe  = WEEKDAY SIGN period
           <tr><td><code><span class="ctx">[2025-01-01]</span> 1 ZHENGYUE</code></td><td><span class="date">2025-01-29</span></td></tr>
           <tr><td><code><span class="ctx">[2025-01-01]</span> 1 ZHENGYUE - 1D</code></td><td><span class="date">2025-01-28</span></td></tr>
           <tr><td><code><span class="ctx">[2025-06-01]</span> T &gt; NEXT 1 ZHENGYUE</code></td><td><span class="date">2026-02-17</span></td></tr>
+          <tr><td><code><span class="ctx">[2032-06-01]</span> T &gt; NEXT 1 SHAWWAL</code></td><td><span class="date">2033-01-02</span></td></tr>
+          <tr><td><code><span class="ctx">[2033-01-02]</span> T &gt; NEXT 1 SHAWWAL</code></td><td><span class="date">2033-12-23</span></td></tr>
+          <tr><td><code><span class="ctx">[2033-06-01]</span> T &gt; NEXT 1 SHAWWAL</code></td><td><span class="date">2033-12-23</span></td></tr>
+          <tr><td><code><span class="ctx">[2033-12-23]</span> T &gt; NEXT 1 SHAWWAL</code></td><td><span class="date">2034-12-12</span></td></tr>
+          <tr><td><code><span class="ctx">[2032-06-01]</span> T &gt; NEXT 2ND 1 SHAWWAL</code></td><td><span class="date">2033-12-23</span></td></tr>
+          <tr><td><code><span class="ctx">[2034-01-15]</span> T &gt; PREV 1 SHAWWAL</code></td><td><span class="date">2033-12-23</span></td></tr>
+          <tr><td><code><span class="ctx">[2033-12-23]</span> T &gt; PREV 1 SHAWWAL</code></td><td><span class="date">2033-01-02</span></td></tr>
+          <tr><td><code><span class="ctx">[2016-12-29]</span> T &gt; NEXT 1 LAYUE</code></td><td><span class="date">2018-01-17</span></td></tr>
+          <tr><td><code><span class="ctx">[2018-01-17]</span> T &gt; PREV 1 LAYUE</code></td><td><span class="date">2016-12-29</span></td></tr>
+          <tr><td><code><span class="ctx">[2024-06-01]</span> T &gt; NEXT 1 ADARII</code></td><td><span class="date">2027-03-10</span></td></tr>
+          <tr><td><code><span class="ctx">[2026-06-01]</span> T &gt; NEXT 30 RAMADAN</code></td><td><span class="date">2030-02-03</span></td></tr>
+          <tr><td><code><span class="ctx">[2026-06-01]</span> T &gt; NEXT 31 RAMADAN</code></td><td><span class="err">error</span></td></tr>
+          <tr><td><code><span class="ctx">[2033-01-01]</span> T &gt; {1 SHAWWAL, 1 MAY}</code></td><td><span class="err">error</span></td></tr>
           <tr><td><code><span class="ctx">[2025-01-01]</span> 3 MON SHAWWAL</code></td><td><span class="err">error</span></td></tr>
           <tr><td><code><span class="ctx">[2025-01-01]</span> T &gt; SPOT TISHRI</code></td><td><span class="err">error</span></td></tr>
         </tbody>
@@ -2367,6 +2380,7 @@ mvn -pl date-rule-coco test           <span class="c"># one JVM module, directly
     if (!MONTHS.includes(month)) {
       const annual = (year) => lunar(day, month, year, Solar);
       annual.every = (year) => lunarDates(day, month, year, Solar);   // a lunar date can fall twice in a year
+      annual.nearest = (d, direction) => nearestLunar(day, month, d, direction, Solar);
       return annual;
     }
     return (year) => date(year, MONTHS.indexOf(month) + 1, day);
@@ -2438,7 +2452,7 @@ mvn -pl date-rule-coco test           <span class="c"># one JVM module, directly
     return { month: INTL_HEBREW[parts.month], day: Number(parts.day) };
   }
 
-  // the day of a lunar month in the Gregorian year, where one date is needed (an anchor); an error if it occurs twice
+  // the day of a lunar month in the Gregorian year, where one date is needed (a set of dates); an error if it occurs twice
   // or not at all
   function lunar(day, month, year, Solar) {
     const hits = lunarDates(day, month, year, Solar);
@@ -2449,12 +2463,28 @@ mvn -pl date-rule-coco test           <span class="c"># one JVM module, directly
   // the days of a lunar month in the Gregorian year: one, or two when the lunar year is shorter than the Gregorian one
   // (1 RAMADAN in 2030: 5 January and 26 December); an error if there is none
   function lunarDates(day, month, year, Solar) {
+    const hits = lunarHits(day, month, year, Solar);
+    if (hits.length === 0) throw new RangeError(`${day} ${month} occurs 0 times in ${year}`);
+    return hits;
+  }
+
+  // the nearest occurrence strictly after (direction 1) or before (-1) d: a year can have two or none, and the 30th of
+  // a month can be missing for more than ten years
+  function nearestLunar(day, month, d, direction, Solar) {
+    for (let i = 0; i <= 20; i++) {
+      const found = lunarHits(day, month, d.year + i * direction, Solar).filter((hit) => Math.sign(compare(hit, d)) === direction);
+      if (found.length) return found.at(direction > 0 ? 0 : -1);
+    }
+    throw new RangeError(`no ${day} ${month} ${direction > 0 ? 'after' : 'before'} the date`);
+  }
+
+  // as lunarDates, but empty if there is none
+  function lunarHits(day, month, year, Solar) {
     const hits = [];
     for (let d = date(year, 1, 1); d.year === year; d = plusDays(d, 1)) {
       const md = lunarMonthDay(d, month, Solar);
       if (md.month === month && md.day === day) hits.push(d);
     }
-    if (hits.length === 0) throw new RangeError(`${day} ${month} occurs 0 times in ${year}`);
     return hits;
   }
 
@@ -2567,6 +2597,7 @@ mvn -pl date-rule-coco test           <span class="c"># one JVM module, directly
 
   // anchors of > NEXT and > PREV: the first match strictly after (direction 1) or before (-1) d
   function annualAnchor(annual) {
+    if (annual.nearest) return annual.nearest;
     return (d, direction) => {
       const match = annual(d.year);
       return Math.sign(compare(match, d)) === direction ? match : annual(d.year + direction);

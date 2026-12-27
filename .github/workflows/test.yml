@@ -1,0 +1,45 @@
+# Tests every module with the toolchains pinned in mise.toml, the same way as locally: mise run test
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Without these, mise.toml skips the two bison modules instead of failing
+      - name: Install bison, flex and SWIG
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends bison flex gcc libc6-dev make swig
+
+      # The mise version of .devcontainer/Dockerfile
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+        with:
+          version: 2026.10.19
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-${{ runner.os }}-
+
+      # One failing module does not hide the results of the others
+      - name: Test all modules
+        run: mise run --continue-on-error test

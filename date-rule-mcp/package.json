@@ -1,6 +1,6 @@
 {
   "name": "date-rule-mcp",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "MCP server for the date rule language: evaluate schedules, check syntax, list the dates of a rule.",
   "type": "module",
   "bin": {

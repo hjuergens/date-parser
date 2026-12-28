@@ -5,7 +5,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod';
 import { checkSyntax, evaluateSchedule, ruleDates } from './tools.mjs';
 
-const server = new McpServer({ name: 'date-rule-mcp', version: '0.0.1' });
+const server = new McpServer({ name: 'date-rule-mcp', version: '0.0.2' });
 
 const reply = (result) => ({
   content: [{ type: 'text', text: JSON.stringify(result) }],

@@ -77,6 +77,29 @@ fn table_year(months: &[[[i64; 2]; 12]], first: i64, day: i64) -> i64 {
 /// the days of a Hijri, Hebrew or Chinese month in the Gregorian year: one, or two when the lunar year is shorter than
 /// the Gregorian one (1 RAMADAN in 2030: 5 January and 26 December); an error if there is none
 pub fn lunar_dates(day: u32, month: Month, year: i64) -> R<Vec<Date>> {
+    let hits = lunar_hits(day, month, year)?;
+    if hits.is_empty() {
+        return fail(format!("{day} {month:?} occurs 0 times in {year}"));
+    }
+    Ok(hits)
+}
+
+/// the nearest occurrence strictly after (direction 1) or before (-1) the date: a year can have two or none, and the 30th
+/// of a month can be missing for more than ten years
+pub fn nearest_lunar(day: u32, month: Month, d: Date, direction: i64) -> R<Date> {
+    for i in 0..=20 {
+        let hits = lunar_hits(day, month, d.year() as i64 + i * direction)?;
+        let found =
+            if direction > 0 { hits.iter().find(|h| **h > d) } else { hits.iter().rev().find(|h| **h < d) };
+        if let Some(hit) = found {
+            return Ok(*hit);
+        }
+    }
+    fail(format!("no {day} {month:?} {} {d}", if direction > 0 { "after" } else { "before" }))
+}
+
+/// as lunar_dates, but empty if there is none
+fn lunar_hits(day: u32, month: Month, year: i64) -> R<Vec<Date>> {
     let day = day as i64;
     let mut candidates = vec![];
     match month {
@@ -120,14 +143,11 @@ pub fn lunar_dates(day: u32, month: Month, year: i64) -> R<Vec<Date>> {
     }
     let mut hits: Vec<Date> =
         candidates.into_iter().filter_map(|c| from_epoch_day(c).ok()).filter(|d| d.year() as i64 == year).collect();
-    if hits.is_empty() {
-        return fail(format!("{day} {month:?} occurs 0 times in {year}"));
-    }
     hits.sort();
     Ok(hits)
 }
 
-/// the day of a lunar month in the Gregorian year, where one date is needed (an anchor, a condition); an error if it
+/// the day of a lunar month in the Gregorian year, where one date is needed (a set of dates, a condition); an error if it
 /// occurs twice or not at all
 pub fn lunar(day: u32, month: Month, year: i64) -> R<Date> {
     let hits = lunar_dates(day, month, year)?;

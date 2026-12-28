@@ -1,7 +1,7 @@
 # A guide to the schedule language
 
 This guide introduces the date language of this project step by step. The complete grammar is the EBNF in the
-[README](README.md#shared-example-schedule); the spec file [examples/schedule.txt](../examples/schedule.txt) holds 579
+[README](README.md#shared-example-schedule); the spec file [examples/schedule.txt](../examples/schedule.txt) holds 592
 cases with their expected dates. All thirteen implementations pass all of them, so none of them is a subset: any of
 them can serve as a reference, and the ANTLR grammar [DateSchedule.g4](../date-rule-antlr-java/src/main/antlr4/io/github/hjuergens/time/DateSchedule.g4)
 is the one with the most comments.

@@ -752,6 +752,9 @@ fn find(anchor: &Anchor, d: Date, direction: i64, c: &Ctx) -> R<Date> {
         Anchor::BusinessDay(on) => plus_business_days(d, direction, &*market(on, c, None)?),
         Anchor::FixingDay => plus_business_days(d, direction, &*c.fixing),
         Anchor::Imm => if direction > 0 { next_imm(d) } else { previous_imm(d) },
+        Anchor::Annual(Annual::MonthDay(day, month)) if !matches!(month, Month::Gregorian(_)) => {
+            calendars::nearest_lunar(*day, *month, d, direction)
+        }
         Anchor::Annual(a) => {
             let found = annual(a, d.year() as i64)?;
             if (direction > 0 && found > d) || (direction < 0 && found < d) {

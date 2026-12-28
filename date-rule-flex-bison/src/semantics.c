@@ -387,8 +387,8 @@ static int table_year(const int (*months)[12][2], int first, int last, int date)
 }
 
 /* the days of a Hijri, Hebrew or Chinese month in the Gregorian year into hits[2]: one, or two when the lunar year is
- * shorter than the Gregorian one (1 RAMADAN in 2030: 5 January and 26 December); an error if there is none */
-static int lunar_dates(Eval *eval, long day, int month, long year, int hits[2]) {
+ * shorter than the Gregorian one (1 RAMADAN in 2030: 5 January and 26 December); 0 if there is none */
+static int lunar_hits(Eval *eval, long day, int month, long year, int hits[2]) {
     int count_hits = 0, candidates[200], count = 0;
     if (month < HEBREW) {   /* Hijri */
         const int *end = HIJRI_MONTHS[HIJRI_LAST_YEAR - HIJRI_FIRST_YEAR][11];
@@ -419,12 +419,31 @@ static int lunar_dates(Eval *eval, long day, int month, long year, int hits[2]) 
             if (count_hits == 2) fail(eval, "%ld of month %d occurs more than twice in %ld", day, month, year);
             hits[count_hits++] = candidates[i];
         }
-    if (!count_hits) fail(eval, "%ld of month %d occurs 0 times in %ld", day, month, year);
     if (count_hits == 2 && hits[1] < hits[0]) { int t = hits[0]; hits[0] = hits[1]; hits[1] = t; }
     return count_hits;
 }
 
-/* the day of a lunar month in the Gregorian year, where one date is needed (an anchor); an error if it occurs twice */
+/* as lunar_hits, but an error if there is none */
+static int lunar_dates(Eval *eval, long day, int month, long year, int hits[2]) {
+    int n = lunar_hits(eval, day, month, year, hits);
+    if (!n) fail(eval, "%ld of month %d occurs 0 times in %ld", day, month, year);
+    return n;
+}
+
+/* the nearest occurrence strictly after (direction 1) or before (-1) the date: a year can have two or none, and the 30th
+ * of a month can be missing for more than ten years */
+static int nearest_lunar(Eval *eval, long day, int month, int date, int direction) {
+    for (int i = 0; i <= 20; i++) {
+        int hits[2], n = lunar_hits(eval, day, month, year_of(date) + i * direction, hits);
+        for (int j = 0; j < n; j++) {
+            int hit = hits[direction > 0 ? j : n - 1 - j];
+            if (direction > 0 ? hit > date : hit < date) return hit;
+        }
+    }
+    fail(eval, "no %ld of month %d %s the date", day, month, direction > 0 ? "after" : "before");
+}
+
+/* the day of a lunar month in the Gregorian year, where one date is needed (a set of dates); an error if it occurs twice */
 static int lunar(Eval *eval, long day, int month, long year) {
     int hits[2], n = lunar_dates(eval, day, month, year, hits);
     if (n != 1) fail(eval, "%ld of month %d occurs %d times in %ld", day, month, n, year);
@@ -786,6 +805,8 @@ static int find(Eval *eval, const Anchor *anchor, int date, int direction, const
     case AT_IMM:
         return imm(eval, date, direction);
     case AT_ANNUAL: {
+        if (anchor->annual.kind == MONTH_DAY && anchor->annual.month >= HIJRI)
+            return nearest_lunar(eval, anchor->annual.n, anchor->annual.month, date, direction);
         int match = annual_in(eval, &anchor->annual, year_of(date));
         return (direction > 0 ? match > date : match < date) ? match
                                                               : annual_in(eval, &anchor->annual, year_of(date) + direction);

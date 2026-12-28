@@ -109,9 +109,12 @@ class ScheduleParsers extends RegexParsers {
     | fixedAnnual ^^ annualAnchor
     | eventName ^^ eventAnchor)
 
-  def annualAnchor(a: Annual): Anchor = (d: LocalDate, dir: Int, _: Context) => {
-    val matched = a(d.getYear)
-    if (matched.compareTo(d).sign == dir) matched else a(d.getYear + dir)
+  def annualAnchor(a: Annual): Anchor = a match {
+    case l: LunarAnnual => (d: LocalDate, dir: Int, _: Context) => l.nearest(d, dir)
+    case _ => (d: LocalDate, dir: Int, _: Context) => {
+      val matched = a(d.getYear)
+      if (matched.compareTo(d).sign == dir) matched else a(d.getYear + dir)
+    }
   }
 
   /** > 3RD WED IN MONTH, > 2ND LAST BD IN MONTH: the n-th match in the period of the date, from its start or its end;
@@ -432,14 +435,23 @@ object ScheduleParsers {
   // ICU's Hebrew months start with Tishri; ADAR_1 (5) only exists in a leap year, where ADAR (6) is Adar II
   private val icuHebrew = "TISHRI HESHVAN KISLEV TEVET SHEVAT ADAR ADAR NISAN IYAR SIVAN TAMMUZ AV ELUL".split(" ")
 
-  /** a day of a lunar month: one date where one is needed (an anchor), else every date in the year (all) */
+  /** a day of a lunar month: one date where one is needed (a set of dates), else every date in the year (all) */
   case class LunarAnnual(day: Int, month: String) extends (Int => LocalDate) {
     def apply(year: Int): LocalDate = lunar(day, month, year)
     def all(year: Int): List[LocalDate] = lunarDates(day, month, year)
+
+    /** the nearest occurrence strictly after (dir 1) or before (-1) the date: a year can have two or none, and the 30th
+     *  of a month can be missing for more than ten years */
+    def nearest(d: LocalDate, dir: Int): LocalDate =
+      Iterator.range(0, 21).flatMap { i =>
+        val found = lunarHits(day, month, d.getYear + i * dir).filter(_.compareTo(d).sign == dir)
+        if (dir > 0) found.headOption else found.lastOption
+      }.nextOption().getOrElse(
+        throw new DateTimeException(s"no $day $month ${if (dir > 0) "after" else "before"} $d"))
   }
 
-  /** the day of a Hijri (Umm al-Qura), Hebrew or Chinese month in the Gregorian year, where one date is needed (an
-   *  anchor); an error if it occurs twice or not at all */
+  /** the day of a Hijri (Umm al-Qura), Hebrew or Chinese month in the Gregorian year, where one date is needed (a
+   *  set of dates); an error if it occurs twice or not at all */
   def lunar(day: Int, month: String, year: Int): LocalDate = {
     val hits = lunarDates(day, month, year)
     if (hits.size != 1) throw new DateTimeException(s"$day $month occurs ${hits.size} times in $year")
@@ -449,6 +461,13 @@ object ScheduleParsers {
   /** the days of a Hijri, Hebrew or Chinese month in the Gregorian year: one, or two when the lunar year is shorter
    *  than the Gregorian one (1 RAMADAN in 2030: 5 January and 26 December); an error if there is none */
   def lunarDates(day: Int, month: String, year: Int): List[LocalDate] = {
+    val hits = lunarHits(day, month, year)
+    if (hits.isEmpty) throw new DateTimeException(s"$day $month occurs 0 times in $year")
+    hits
+  }
+
+  /** as lunarDates, but empty if there is none */
+  private def lunarHits(day: Int, month: String, year: Int): List[LocalDate] = {
     val calendar: Calendar = new HebrewCalendar()
     def monthDay(date: LocalDate): (String, Int) =
       if (hijri.contains(month)) {
@@ -464,10 +483,8 @@ object ScheduleParsers {
         val m = calendar.get(Calendar.MONTH)
         (if (m == 6 && (7 * calendar.get(Calendar.EXTENDED_YEAR) + 1) % 19 < 7) "ADARII" else icuHebrew(m), calendar.get(Calendar.DAY_OF_MONTH))
       }
-    val hits = Iterator.iterate(LocalDate.of(year, 1, 1))(_.plusDays(1)).takeWhile(_.getYear == year)
+    Iterator.iterate(LocalDate.of(year, 1, 1))(_.plusDays(1)).takeWhile(_.getYear == year)
       .filter(monthDay(_) == (month, day)).toList
-    if (hits.isEmpty) throw new DateTimeException(s"$day $month occurs 0 times in $year")
-    hits
   }
 
   /** the n-th weekday of the month; there is no fifth Monday in every month */

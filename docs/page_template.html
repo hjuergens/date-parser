@@ -362,7 +362,7 @@ ORDINAL  = NUM ("ST" | "ND" | "RD" | "TH") .  <span class="c">(* 3RD, one token 
       month, quarter, half year or year,
       and <code>&gt; FOLLOWING</code>, <code>&gt; PRECEDING</code> and <code>&gt; MODFOLLOWING</code> to a business day of the market.
       Hijri (Umm al-Qura), Hebrew and Chinese months are month names too: <code>1 SHAWWAL</code> is the day in the year of <code>T</code>,
-      an error if it falls there twice or not at all. <code>24 DEC IF MON TUE WED THU</code> keeps a date only on these weekdays.
+      both days if it falls there twice, an error if not at all. <code>24 DEC IF MON TUE WED THU</code> keeps a date only on these weekdays.
       <code>EQUINOX MAR</code>, <code>SOLSTICE JUN</code>, <code>EQUINOX SEP</code> and <code>SOLSTICE DEC</code> are the days on which the sun
       reaches 0, 90, 180 and 270 degrees, <code>SOLARTERM 5</code> is Qingming (the Chinese solar terms, counted from Lichun at 315 degrees),
       in UTC or in the offset after it: <code>EQUINOX MAR UTC+9</code> is Japan's Vernal Equinox Day. Every tool computes them after Meeus.

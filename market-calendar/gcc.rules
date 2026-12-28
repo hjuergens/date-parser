@@ -1,9 +1,9 @@
 # Gulf states and the Middle East: the Islamic (Hijri) holidays and the national days of Saudi Arabia and the United
-# Arab Emirates, the Eid closures of the Saudi central bank, its payment system and the Saudi stock exchange, the rate
-# decisions of the Gulf central banks whose currencies are pegged to the US dollar, and the shorter trading hours of
-# the Qatari and Egyptian exchanges during Ramadan.
+# Arab Emirates, the fixed holidays of Bahrain and its central bank, the Eid closures of the Saudi central bank, its
+# payment system and the Saudi stock exchange, the rate decisions of the Gulf central banks whose currencies are
+# pegged to the US dollar, and the shorter trading hours of the Qatari and Egyptian exchanges during Ramadan.
 #
-# Translated from holidays-events rules/catalog/gcc.yaml.
+# Translated from market-calendar rules/catalog/gcc.yaml.
 #
 # How to read a rule: "rule <key> for <event> in <scope> [valid from A to B] = <dates> with kind = ..., cites ...;".
 # The part after "=" is a date expression evaluated for every year. "1 RAMADAN" is the first day of the Hijri (Islamic
@@ -23,7 +23,7 @@
 # Moon sighting in general: Saudi Arabia uses the computed Umm al-Qura calendar for civil dates, but starts the months
 # Ramadan, Shawwal and Dhu al-Hijja by sighting the new moon; the UAE, Qatar, Kuwait and Egypt decide all religious
 # months by local sighting. A Hijri month has 29 or 30 days, so a sighted date can be one day later or earlier than
-# the computed one. holidays-events therefore projects two dates (scenarios) for each sighted holiday: one after a
+# the computed one. market-calendar therefore projects two dates (scenarios) for each sighted holiday: one after a
 # 29-day previous month, one after a 30-day previous month. date-parser has one date, the Umm al-Qura one, which is
 # always one of the two. How long an Eid closure lasts is set per authority: the Saudi central bank publishes its
 # schedule years ahead, the Saudi Exchange about a month ahead, the UAE's length depends on whether Ramadan has 29 or
@@ -43,6 +43,8 @@
 #   central_bank:CBUAE        Central Bank of the UAE (central bank of the United Arab Emirates), Abu Dhabi.
 #   central_bank:CBO          Central Bank of Oman (central bank of the Sultanate of Oman), Muscat.
 #   exchange:DSMD             Qatar Stock Exchange (stock exchange, MIC DSMD), Doha, Asia/Qatar.
+#   country:BH                Bahrain (country), Asia/Bahrain.
+#   central_bank:CBB          Central Bank of Bahrain, Manama.
 #   exchange:XCAI             Egyptian Exchange (EGX, stock exchange, MIC XCAI), Cairo, Africa/Cairo.
 
 
@@ -210,3 +212,60 @@ rule cbuae.rate_decision for cbuae_rate_decision in central_bank:CBUAE = @fed.fo
 # Egyptian Exchange, Ramadan session: expected 10:00 to 13:30 Cairo time, announced each year by the exchange.
 # No rule: the dates are only announced (egx_holidays); they are data for the evaluator, under the key
 # xcai.ramadan_session.
+
+
+# ===================================================================================================================
+# country:BH - Bahrain
+# Who sets it: Amiri Decree 5/1973 as amended. A holiday on a Friday or Saturday, the weekend, is made up for on the next
+# working day (Decree 73/2006); the Prime Minister's circulars of 2021 to 2026 follow this.
+# ===================================================================================================================
+
+# New Year's Day, 1 January; on a Friday or Saturday up to the Sunday.
+rule bh.new_year_span for new_years_day in country:BH = [1 JAN : 1 JAN {FRI + 2D, SAT + 1D}]
+  with kind = closed
+  cites "Amiri Decree 5/1973 on official holidays as amended by Decree 73/2006, Bahrain" label official;
+
+# Labour Day, 1 May; on a Friday or Saturday up to the Sunday.
+rule bh.labour_day_span for labour_day in country:BH = [1 MAY : 1 MAY {FRI + 2D, SAT + 1D}]
+  with kind = closed
+  cites "Amiri Decree 5/1973 on official holidays as amended by Decree 73/2006, Bahrain" label official;
+
+# Day of Allegiance and Loyalty, 1 June, from 2027; a Friday or Saturday moves to the Sunday.
+rule bh.allegiance_day for bh_allegiance_day in country:BH valid from 2026-10-16 = 1 JUN {FRI + 2D, SAT + 1D}
+  with kind = closed
+  cites "Decree 54/2026 of 15 October 2026, Bahrain" label official;
+
+# National Day, 16 and 17 December; each of the two days on a Friday or Saturday adds the next working day, so the
+# holiday lasts to the 19th when the 17th is a Friday or Saturday and to the 18th when it is a Sunday.
+rule bh.national_day_span for bh_national_day in country:BH = [16 DEC : 17 DEC {FRI + 2D, SAT + 2D, SUN + 1D}]
+  with kind = closed
+  cites "Amiri Decree 5/1973 on official holidays as amended by Decree 73/2006, Bahrain" label official;
+
+
+# ===================================================================================================================
+# central_bank:CBB - Central Bank of Bahrain
+# It closes on every official holiday and on the days that make up for one.
+# ===================================================================================================================
+
+# New Year's Day, 1 January; on a Friday or Saturday up to the Sunday. The central bank closes.
+rule cbb.new_year_span for new_years_day in central_bank:CBB = [1 JAN : 1 JAN {FRI + 2D, SAT + 1D}]
+  with kind = closed
+  cites "Central Bank of Bahrain, holiday circulars 2021 to 2026" label official;
+
+# Labour Day, 1 May; on a Friday or Saturday up to the Sunday. The central bank closes.
+rule cbb.labour_day_span for labour_day in central_bank:CBB = [1 MAY : 1 MAY {FRI + 2D, SAT + 1D}]
+  with kind = closed
+  cites "Central Bank of Bahrain, holiday circulars 2021 to 2026" label official;
+
+# Day of Allegiance and Loyalty, 1 June, from 2027; a Friday or Saturday moves to the Sunday. The central bank
+# closes.
+rule cbb.allegiance_day for bh_allegiance_day in central_bank:CBB valid from 2026-10-16 = 1 JUN {FRI + 2D, SAT + 1D}
+  with kind = closed
+  cites "Central Bank of Bahrain, holiday circulars 2021 to 2026" label official;
+
+# National Day, 16 and 17 December; each of the two days on a Friday or Saturday adds the next working day, so the
+# holiday lasts to the 19th when the 17th is a Friday or Saturday and to the 18th when it is a Sunday. The central
+# bank closes.
+rule cbb.national_day_span for bh_national_day in central_bank:CBB = [16 DEC : 17 DEC {FRI + 2D, SAT + 2D, SUN + 1D}]
+  with kind = closed
+  cites "Central Bank of Bahrain, holiday circulars 2021 to 2026" label official;

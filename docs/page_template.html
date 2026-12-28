@@ -507,7 +507,7 @@ ORDINAL  = NUM ("ST" | "ND" | "RD" | "TH") .  <span class="c">(* 3RD, one token 
   </section>
 
   <section aria-labelledby="rule-files">
-    <h2 id="rule-files">Rule files and holidays-events</h2>
+    <h2 id="rule-files">Rule files and market-calendar</h2>
     <p class="lead">
       A schedule says which dates; a rule file says whose dates they are. Its grammar wraps the schedule language in
       declarations. It started in the Lark module as <a href="{{REPO}}date-rule-lark/src/lark_schedule/rules.lark">rules.lark</a>;
@@ -532,8 +532,8 @@ rule sa.eid_al_fitr for eid_al_fitr in country:SA
         <p>Central banks and statistics offices publish their dates a year or two ahead. Those dates are data, given to the evaluator,
           never part of a rule: they replace a rule's projection for that year, and dates that are only ever announced have no rule.
           <code>ONE OF</code> lists alternatives of which exactly one happens, such as a moon-sighted Eid after a 29- or 30-day month.</p></li>
-      <li><strong>holidays-events</strong>
-        <p><a href="{{REPO}}holidays-events/README.md">holidays-events/</a> holds the projection rules of holidays-events, a collection of
+      <li><strong>market-calendar</strong>
+        <p><a href="{{REPO}}market-calendar/README.md">market-calendar/</a> holds the projection rules of market-calendar, a collection of
           market-relevant dates (exchange and payment-system holidays, central-bank decisions, statistics releases), in
           {{RULE_FILE_COUNT}} rule files. {{RULES_VERIFIED}} The README explains how to read and run them.</p></li>
     </ul>

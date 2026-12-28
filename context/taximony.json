@@ -46,7 +46,7 @@
                       "algorithm": "Earley/LALR(1)",
                       "maturity": "Production",
                       "feature_coverage": "Full+",
-                      "primary_use": "Holidays-events (PRIMARY)"
+                      "primary_use": "Market-calendar (PRIMARY)"
                     },
                     {
                       "id": "date-rule-combinators",
@@ -130,9 +130,9 @@
             "Domain Applications": {
               "description": "Domain-specific applications",
               "children": {
-                "holidays-events": {
+                "market-calendar": {
                   "description": "Market-relevant date rules",
-                  "rule_count": 229,
+                  "rule_count": 264,
                   "validation": "2021-2031",
                   "agreement_rate": "100%"
                 }
@@ -166,7 +166,7 @@
             "Scripts & Utilities": {
               "children": {
                 "scripts/catalog_cases.py": {
-                  "description": "Generate test cases from holidays-events"
+                  "description": "Generate test cases from market-calendar"
                 },
                 "scripts/date-holidays/": {
                   "description": "Date holiday generation"
@@ -327,7 +327,7 @@
           {"name": "examples/date-holidays.txt", "cases": 3347}
         ],
         "validation": {
-          "rules_tested": 229,
+          "rules_tested": 249,
           "years": "2021-2031",
           "agreement_rate": "100%",
           "differences": 0
@@ -347,9 +347,9 @@
   "recommendations": {
     "for_users": {
       "primary_choices": {
-        "Holidays-Events Rules": {
+        "Market-Calendar Rules": {
           "recommended": ["Lark", "ANTLR-Java", "ANTLR-Python"],
-          "notes": "Full support for all 229 rules, validated 2021-2031"
+          "notes": "Full support for all 249 rules, validated 2021-2031"
         },
         "Financial Applications": {
           "recommended": ["Lark", "ANTLR-Java"],
@@ -393,7 +393,7 @@
     "experimental": 12,
     "languages": 7,
     "test_cases": 6070,
-    "holidays_events_rules": 229,
+    "market_calendar_rules": 264,
     "validation_years": 12,
     "validation_agreement": "100%"
   }

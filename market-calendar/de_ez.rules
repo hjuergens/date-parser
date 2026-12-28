@@ -1,9 +1,10 @@
 # Germany and the euro area: the closing days of the euro area's payment system T2 (TARGET), the extra closing days
 # of the Deutsche Bundesbank, the holidays of the Xetra stock exchange, Germany's nationwide public holidays, the
 # quarterly expiry day of the Eurex derivatives exchange, and the release dates of euro-area and German inflation
-# figures and of the ECB's Consumer Expectations Survey.
+# figures and of the ECB's Consumer Expectations Survey; the holidays of the energy exchange EEX and the days that are no
+# trading days under the German Securities Trading Act.
 #
-# Translated from holidays-events rules/catalog/de_ez.yaml.
+# Translated from market-calendar rules/catalog/de_ez.yaml.
 #
 # How to read a rule: "rule <key> for <event> in <scope> [valid from A] = <dates> with kind = ..., cites ...;" says on
 # which days the event <event> happens for the market, country or institution <scope>. The part after "=" is a date
@@ -30,6 +31,8 @@
 #   statistics_office:EUROSTAT   Eurostat, the statistical office of the European Union, Luxembourg.
 #   statistics_office:DESTATIS   Statistisches Bundesamt (Destatis), Germany's federal statistical office.
 #   central_bank:ECB             European Central Bank, the central bank of the euro area, Frankfurt.
+#   exchange:XEEE                European Energy Exchange (EEX), Leipzig (market identifier code XEEE).
+#   segment:DE_WPHG              Germany, trading days under section 47 of the Securities Trading Act (WpHG).
 
 
 # ===================================================================================================================
@@ -94,7 +97,7 @@ rule buba.new_years_eve for new_years_eve in central_bank:BUBA = 31 DEC
 
 # ===================================================================================================================
 # Xetra (exchange:XETR)
-# Trading holidays of Xetra, set by the operator Deutsche Börse in its yearly trading calendar. The holidays-events
+# Trading holidays of Xetra, set by the operator Deutsche Börse in its yearly trading calendar. The market-calendar
 # catalog names no source for these rules; the citation below is Deutsche Börse's cash-market trading calendar page,
 # which the source register lists as the authority. Xetra trades on most German public holidays (Ascension Day, Whit
 # Monday, the Day of German Unity); it closes only on the eight days below. A day that falls on a weekend is not
@@ -276,7 +279,7 @@ rule xeur.quarterly_expiry for eurex_quarterly_expiry in exchange:XEUR
 
 # =====================================================================================================================
 # subdivision:DE_HE - Hesse, subdivision:IT_MI - Milan, subdivision:ES_MAD - City of Madrid (D-221..D-223)
-# Local holidays on top of the national ones; the national days of these scopes come from python-holidays in holidays-events,
+# Local holidays on top of the national ones; the national days of these scopes come from python-holidays in market-calendar,
 # not from rules, so only the local days are here.
 # =====================================================================================================================
 
@@ -299,3 +302,184 @@ rule es_mad.san_isidro for san_isidro in subdivision:ES_MAD = 15 MAY {SUN + 1D}
 
 rule es_mad.almudena for almudena in subdivision:ES_MAD = 9 NOV {SUN + 1D}
   with kind = closed, note "Local holiday of the Ayuntamiento de Madrid, set each year by the city council";
+
+
+# ===================================================================================================================
+# European Energy Exchange, EEX (exchange:XEEE)
+# Holidays of the derivatives market and the emissions spot market. EEX states that its calendar applies continuously for all
+# years until further notice. A day that falls on a weekend is not moved.
+# ===================================================================================================================
+
+# New Year's Day, 1 January. EEX is closed.
+rule xeee.new_years_day for new_years_day in exchange:XEEE = 1 JAN
+  with kind = closed
+  cites "EEX Holiday Calendar (Derivatives + Emissions Spot), European Energy Exchange" url "https://www.eex-group.com/en/trading-calendar" label official;
+
+# Good Friday, two days before Easter Sunday. EEX is closed.
+rule xeee.good_friday for good_friday in exchange:XEEE = EASTER - 2D
+  with kind = closed
+  cites "EEX Holiday Calendar (Derivatives + Emissions Spot), European Energy Exchange" url "https://www.eex-group.com/en/trading-calendar" label official;
+
+# Easter Monday, the day after Easter Sunday. EEX is closed.
+rule xeee.easter_monday for easter_monday in exchange:XEEE = EASTER + 1D
+  with kind = closed
+  cites "EEX Holiday Calendar (Derivatives + Emissions Spot), European Energy Exchange" url "https://www.eex-group.com/en/trading-calendar" label official;
+
+# Labour Day, 1 May. EEX is closed.
+rule xeee.labour_day for labour_day in exchange:XEEE = 1 MAY
+  with kind = closed
+  cites "EEX Holiday Calendar (Derivatives + Emissions Spot), European Energy Exchange" url "https://www.eex-group.com/en/trading-calendar" label official;
+
+# Christmas Eve, 24 December. EEX is closed.
+rule xeee.christmas_eve for christmas_eve in exchange:XEEE = 24 DEC
+  with kind = closed, note "Power, emissions and agriculturals closed; natural gas (order book) and freight (trade registration) trade 08:00-13:00 CET"
+  cites "EEX Holiday Calendar (Derivatives + Emissions Spot), European Energy Exchange" url "https://www.eex-group.com/en/trading-calendar" label official;
+
+# Christmas Day, 25 December. EEX is closed.
+rule xeee.christmas_day for christmas_day in exchange:XEEE = 25 DEC
+  with kind = closed
+  cites "EEX Holiday Calendar (Derivatives + Emissions Spot), European Energy Exchange" url "https://www.eex-group.com/en/trading-calendar" label official;
+
+# Boxing Day, 26 December. EEX is closed.
+rule xeee.boxing_day for boxing_day in exchange:XEEE = 26 DEC
+  with kind = closed
+  cites "EEX Holiday Calendar (Derivatives + Emissions Spot), European Energy Exchange" url "https://www.eex-group.com/en/trading-calendar" label official;
+
+# New Year's Eve, 31 December. EEX is closed.
+rule xeee.new_years_eve for new_years_eve in exchange:XEEE = 31 DEC
+  with kind = closed, note "Power, emissions and agriculturals closed; natural gas (order book) and freight (trade registration) trade 08:00-13:00 CET"
+  cites "EEX Holiday Calendar (Derivatives + Emissions Spot), European Energy Exchange" url "https://www.eex-group.com/en/trading-calendar" label official;
+
+
+# ===================================================================================================================
+# Trading days under section 47 WpHG (segment:DE_WPHG)
+# The periods of the German Securities Trading Act (Wertpapierhandelsgesetz) count trading days: no Saturday, Sunday or
+# public holiday of any federal state. BaFin, the financial supervisor, publishes the calendar. It is complete up to 2027, so
+# these rules start in 2028; they belong together, since one rule alone would make a year look covered. One-off state
+# holidays (Berlin, 8 May 2025) cannot be projected.
+# ===================================================================================================================
+
+# New Year's Day, 1 January.
+rule de_wphg.new_years_day for new_years_day in segment:DE_WPHG valid from 2028-01-01 = 1 JAN
+  with kind = closed
+  cites "BaFin, calendar of trading days under section 47 WpHG" url "https://www.bafin.de/SharedDocs/Standardartikel/EN/kalender_handelstage_en.html" label official;
+
+# Epiphany, 6 January (Baden-Württemberg, Bavaria, Saxony-Anhalt).
+rule de_wphg.epiphany for epiphany in segment:DE_WPHG valid from 2028-01-01 = 6 JAN
+  with kind = closed
+  cites "BaFin, calendar of trading days under section 47 WpHG" url "https://www.bafin.de/SharedDocs/Standardartikel/EN/kalender_handelstage_en.html" label official;
+
+# International Women's Day, 8 March (Berlin, Mecklenburg-Western Pomerania).
+rule de_wphg.international_womens_day for international_womens_day in segment:DE_WPHG valid from 2028-01-01 = 8 MAR
+  with kind = closed
+  cites "BaFin, calendar of trading days under section 47 WpHG" url "https://www.bafin.de/SharedDocs/Standardartikel/EN/kalender_handelstage_en.html" label official;
+
+# Good Friday, two days before Easter Sunday.
+rule de_wphg.good_friday for good_friday in segment:DE_WPHG valid from 2028-01-01 = EASTER - 2D
+  with kind = closed
+  cites "BaFin, calendar of trading days under section 47 WpHG" url "https://www.bafin.de/SharedDocs/Standardartikel/EN/kalender_handelstage_en.html" label official;
+
+# Easter Monday.
+rule de_wphg.easter_monday for easter_monday in segment:DE_WPHG valid from 2028-01-01 = EASTER + 1D
+  with kind = closed
+  cites "BaFin, calendar of trading days under section 47 WpHG" url "https://www.bafin.de/SharedDocs/Standardartikel/EN/kalender_handelstage_en.html" label official;
+
+# Labour Day, 1 May.
+rule de_wphg.labour_day for labour_day in segment:DE_WPHG valid from 2028-01-01 = 1 MAY
+  with kind = closed
+  cites "BaFin, calendar of trading days under section 47 WpHG" url "https://www.bafin.de/SharedDocs/Standardartikel/EN/kalender_handelstage_en.html" label official;
+
+# Ascension Day, 39 days after Easter Sunday.
+rule de_wphg.ascension_day for ascension_day in segment:DE_WPHG valid from 2028-01-01 = EASTER + 39D
+  with kind = closed
+  cites "BaFin, calendar of trading days under section 47 WpHG" url "https://www.bafin.de/SharedDocs/Standardartikel/EN/kalender_handelstage_en.html" label official;
+
+# Whit Monday, 50 days after Easter Sunday.
+rule de_wphg.whit_monday for whit_monday in segment:DE_WPHG valid from 2028-01-01 = EASTER + 50D
+  with kind = closed
+  cites "BaFin, calendar of trading days under section 47 WpHG" url "https://www.bafin.de/SharedDocs/Standardartikel/EN/kalender_handelstage_en.html" label official;
+
+# Corpus Christi, 60 days after Easter Sunday (some states).
+rule de_wphg.corpus_christi for corpus_christi in segment:DE_WPHG valid from 2028-01-01 = EASTER + 60D
+  with kind = closed
+  cites "BaFin, calendar of trading days under section 47 WpHG" url "https://www.bafin.de/SharedDocs/Standardartikel/EN/kalender_handelstage_en.html" label official;
+
+# Assumption Day, 15 August (Saarland, parts of Bavaria).
+rule de_wphg.assumption_day for assumption_day in segment:DE_WPHG valid from 2028-01-01 = 15 AUG
+  with kind = closed
+  cites "BaFin, calendar of trading days under section 47 WpHG" url "https://www.bafin.de/SharedDocs/Standardartikel/EN/kalender_handelstage_en.html" label official;
+
+# World Children's Day, 20 September (Thuringia).
+rule de_wphg.world_childrens_day for world_childrens_day in segment:DE_WPHG valid from 2028-01-01 = 20 SEP
+  with kind = closed
+  cites "BaFin, calendar of trading days under section 47 WpHG" url "https://www.bafin.de/SharedDocs/Standardartikel/EN/kalender_handelstage_en.html" label official;
+
+# German Unity Day, 3 October.
+rule de_wphg.german_unity_day for german_unity_day in segment:DE_WPHG valid from 2028-01-01 = 3 OCT
+  with kind = closed
+  cites "BaFin, calendar of trading days under section 47 WpHG" url "https://www.bafin.de/SharedDocs/Standardartikel/EN/kalender_handelstage_en.html" label official;
+
+# Reformation Day, 31 October (some states).
+rule de_wphg.reformation_day for reformation_day in segment:DE_WPHG valid from 2028-01-01 = 31 OCT
+  with kind = closed
+  cites "BaFin, calendar of trading days under section 47 WpHG" url "https://www.bafin.de/SharedDocs/Standardartikel/EN/kalender_handelstage_en.html" label official;
+
+# All Saints' Day, 1 November (some states).
+rule de_wphg.all_saints_day for all_saints_day in segment:DE_WPHG valid from 2028-01-01 = 1 NOV
+  with kind = closed
+  cites "BaFin, calendar of trading days under section 47 WpHG" url "https://www.bafin.de/SharedDocs/Standardartikel/EN/kalender_handelstage_en.html" label official;
+
+# Day of Repentance and Prayer, the Wednesday before 23 November (Saxony).
+rule de_wphg.repentance_and_prayer_day for repentance_and_prayer_day in segment:DE_WPHG valid from 2028-01-01
+  = 23 NOV > PREV WED
+  with kind = closed
+  cites "BaFin, calendar of trading days under section 47 WpHG" url "https://www.bafin.de/SharedDocs/Standardartikel/EN/kalender_handelstage_en.html" label official;
+
+# Christmas Day, 25 December.
+rule de_wphg.christmas_day for christmas_day in segment:DE_WPHG valid from 2028-01-01 = 25 DEC
+  with kind = closed
+  cites "BaFin, calendar of trading days under section 47 WpHG" url "https://www.bafin.de/SharedDocs/Standardartikel/EN/kalender_handelstage_en.html" label official;
+
+# Boxing Day, 26 December.
+rule de_wphg.boxing_day for boxing_day in segment:DE_WPHG valid from 2028-01-01 = 26 DEC
+  with kind = closed
+  cites "BaFin, calendar of trading days under section 47 WpHG" url "https://www.bafin.de/SharedDocs/Standardartikel/EN/kalender_handelstage_en.html" label official;
+
+
+# ===================================================================================================================
+# Statistisches Bundesamt, Destatis: more releases (statistics_office:DESTATIS)
+# From the release calendar, like the consumer price index above; dates only, generally at 08:00 German time. Nothing is
+# projected.
+# ===================================================================================================================
+
+# Gross domestic product, flash estimate.
+# No rule: the dates are only announced (destatis_calendar); they are data for the evaluator, under the key
+# destatis.gdp_flash.
+
+# Gross domestic product, detailed results.
+# No rule: the dates are only announced (destatis_calendar); they are data for the evaluator, under the key
+# destatis.gdp.
+
+# Producer price index.
+# No rule: the dates are only announced (destatis_calendar); they are data for the evaluator, under the key
+# destatis.ppi.
+
+# Industrial production.
+# No rule: the dates are only announced (destatis_calendar); they are data for the evaluator, under the key
+# destatis.industrial_production.
+
+# New orders in manufacturing.
+# No rule: the dates are only announced (destatis_calendar); they are data for the evaluator, under the key
+# destatis.factory_orders.
+
+# Retail sales.
+# No rule: the dates are only announced (destatis_calendar); they are data for the evaluator, under the key
+# destatis.retail_sales.
+
+# Foreign trade balance.
+# No rule: the dates are only announced (destatis_calendar); they are data for the evaluator, under the key
+# destatis.trade_balance.
+
+# All other releases in the calendar.
+# No rule: the dates are only announced (destatis_calendar); they are data for the evaluator, under the key
+# destatis.other_releases.

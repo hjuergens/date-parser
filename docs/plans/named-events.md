@@ -10,14 +10,14 @@ is in the old year), counts "5th monday in October" into November, sometimes dro
 and reads a year condition before "and if" as a move; the generator leaves those years or rules out.
 
 ## Context
-The schedule language expresses every *computed* rule of the holidays-events catalog. The gaps are dates an
+The schedule language expresses every *computed* rule of the market-calendar catalog. The gaps are dates an
 authority announces (FOMC, AGMs) and rules anchored to them: 9 in the catalog (`hkma.base_rate`,
 `sama.rate_decision`, `fed.fomc_minutes`, issuers' ex-dividend dates, …) and 6 in the finance-dates research.
 A market is already declared from data (`market X = …`, items parsed by the language). The same mechanism,
 **named events**, brings announced dates in as data and lets rules refer to them, which also gives the TODO item
 "references to other named rules" for free. Part B is the "short check" from before: date-holidays (npm), whose
 own rule language (`easter -2`, `3rd monday in June`, `12-25 and if sunday then next monday`) is the closest relative
-of this grammar. It would be a second, much broader independent oracle beside holidays-events.
+of this grammar. It would be a second, much broader independent oracle beside market-calendar.
 
 Findings of the check (date-holidays 3.37.0, published 2026-09-20; 3.38.0 is only a week old):
 code ISC, **data CC BY 3.0** (attribution required in the generated file); 207 countries, 1711 distinct rule
@@ -58,14 +58,14 @@ EVENT  = "@" UPPER { UPPER | DIGIT | "_" } .
   `tests/test_schedule.py`): read `event NAME = …` lines like `market` lines, into the context.
 
 ### A3. Spec `examples/schedule.txt`, section "named events" (~12 cases)
-`event FOMC = <2025 decision dates>` (taken from the holidays-events FOMC observations), `event THANKSGIVING = 4 THU NOV`;
+`event FOMC = <2025 decision dates>` (taken from the market-calendar FOMC observations), `event THANKSGIVING = 4 THU NOV`;
 cases: `@FOMC` (8 dates), `@FOMC + 21D`, `[… XNYS] @FOMC + 1B`, `@FOMC IF WED`, `[2025-02-01] T > NEXT @FOMC`,
 `[2025-12-15] T > NEXT @FOMC => error`, `[2024-01-01] @FOMC => none`, `@THANKSGIVING + 1D`, `@NOPE => error`,
 `@FOMC => error` (no base), `(@FOMC : 1D : 31 DEC) => error`, `@EASTER => error` (undeclared, not the keyword).
 
 ### A4. Catalog generator `scripts/catalog_cases.py`
 - `relative_to_event` anchored to an `announcement_only` rule: declare `event <RULE_KEY>` with the anchor's observed
-  dates from holidays-events' `data/bucket/observations/<source>/…/*.jsonl` (dedupe by `event_key`, take
+  dates from market-calendar's `data/bucket/observations/<source>/…/*.jsonl` (dedupe by `event_key`, take
   `local_start_date`, which is what `RuleEngine._relative` anchors on), translate as `@<KEY> + nB` / `+ nD`, and take
   the expected dates from `engine._relative(...)` fed with those occurrences. No observations → stays skipped
   ("no observed dates").

@@ -29,7 +29,7 @@ What language are you using?
 
 | Implementation | Language | Algorithm | Features | Primary Use | Maturity |
 |---------------|----------|-----------|----------|-------------|----------|
-| **`date-rule-lark`** | Python | Earley/LALR(1) | Full+ | **Holidays-Events** | Production |
+| **`date-rule-lark`** | Python | Earley/LALR(1) | Full+ | **Market-Calendar** | Production |
 | **`date-rule-antlr-java`** | Java | ALL(*) | Full | General/Reference | Production |
 | **`date-rule-antlr-python`** | Python | ALL(*) | Full | Python Ecosystem | Production |
 | **`date-rule-combinators`** | Scala | Recursive Descent | Full | Functional | Production |
@@ -53,7 +53,7 @@ What language are you using?
 
 | Use Case | Best Choice | Alternatives | Notes |
 |----------|-------------|--------------|-------|
-| **Holidays-Events Rules** | **Lark** | ANTLR-Java, ANTLR-Python | 229 rules, 100% validated 2021-2031 |
+| **Market-Calendar Rules** | **Lark** | ANTLR-Java, ANTLR-Python | 249 rules, 100% validated 2021-2031 |
 | Financial Date Calculations | Lark, ANTLR-Java | Combinators, Flex+Bison | Business day support |
 | Maturity Rules (IMM, etc.) | All | - | Standard across all |
 | Custom DSL Development | Lark, ANTLR-Java | - | Full grammar support |
@@ -169,13 +169,13 @@ ScheduleParsers.ParserResult result = ScheduleParsers.parse(expression);
 | Test File | Cases | Coverage |
 |-----------|-------|----------|
 | `examples/schedule.txt` | 537 | Core grammar |
-| `examples/catalog.txt` | 2,186 | Holidays-events catalog |
+| `examples/catalog.txt` | 2,186 | Market-calendar catalog |
 | `examples/date-holidays.txt` | 3,347 | Date holiday rules |
 | **Total** | **6,070** | **Comprehensive** |
 
-### Holidays-Events Validation
+### Market-Calendar Validation
 
-- **Rules**: 229
+- **Rules**: 249
 - **Years**: 2021-2031 (12 years)
 - **Agreement Rate**: 100%
 - **Differences**: 0
@@ -195,11 +195,11 @@ date-parser/
 │   ├── index.html            # Generated website
 │   └── generate.py           # Website generator
 │
-├── holidays-events/           # Market-relevant date rules
+├── market-calendar/           # Market-relevant date rules
 │   ├── us.rules              # US rules (45 rules)
 │   ├── uk_ch.rules           # UK/CH rules (42 rules)
 │   ├── apac_other.rules      # APAC rules (34 rules)
-│   └── ...                   # 229 total rules
+│   └── ...                   # 264 total rules
 │
 ├── date-rule-lark/            # Lark implementation (Python)
 │   └── src/lark_schedule/
@@ -233,7 +233,7 @@ date-parser/
 
 | Implementation | Last Commit | Status | Notes |
 |---------------|-------------|--------|-------|
-| Lark | 2026-11-16 | Active | Primary for holidays-events |
+| Lark | 2026-11-16 | Active | Primary for market-calendar |
 | ANTLR-Java | 2026-11-16 | Active | Reference implementation |
 | ANTLR-Python | 2026-11-16 | Active | Python alternative |
 | Combinators | 2026-10-27 | Active | Scala functional |
@@ -257,7 +257,7 @@ date-parser/
 | JSON Version | [`context/taximony.json`](./taximony.json) | Machine-readable |
 | Website | `https://hjuergens.github.io/date-parser/` | Generated docs |
 | README | [`README.md`](../README.md) | Project overview |
-| Holidays-Events | [`holidays-events/README.md`](../holidays-events/README.md) | Rule language spec |
+| Market-Calendar | [`market-calendar/README.md`](../market-calendar/README.md) | Rule language spec |
 
 ---
 
@@ -275,8 +275,8 @@ date-parser/
 ### Q: Can I add a new implementation?
 **A**: Yes! Follow the existing patterns. Start by implementing support for `examples/schedule.txt` (537 cases), then add support for advanced features.
 
-### Q: How do I validate against holidays-events?
-**A**: Use the validation script in `date-rule-lark/tests/`. All 229 holidays-events rules should produce the same results as the reference engine for 2021-2031.
+### Q: How do I validate against market-calendar?
+**A**: Use the validation script in `date-rule-lark/tests/`. All 249 market-calendar rules should produce the same results as the reference engine for 2021-2031.
 
 ---
 

@@ -1,8 +1,8 @@
-# Weekend regimes of the scopes in this directory, from holidays-events rules/catalog/scopes.yaml.
+# Weekend regimes of the scopes in this directory, from market-calendar rules/catalog/scopes.yaml.
 #
 # A weekend day is never a business day. A scope without a line here has the weekend Saturday and Sunday.
 # Weekdays: MON TUE WED THU FRI SAT SUN. "from" gives the first day of a regime; the regime before it ends there.
-# In holidays-events a scope without its own regime takes its parent's (a central bank or a settlement system takes
+# In market-calendar a scope without its own regime takes its parent's (a central bank or a settlement system takes
 # its country's); the rule files here have no parent scopes, so those scopes are listed again with the country's
 # regime. Notes in brackets are the catalog's own remarks.
 
@@ -76,3 +76,11 @@ weekend central_bank:CBUAE = {SAT, SUN} from 2022-01-01;   # [Sat-Sun weekend si
 # Central Bank of Oman (as its parent country:OM)
 weekend central_bank:CBO = {THU, FRI};   # [Thu-Fri weekend (switch date to verify)]
 weekend central_bank:CBO = {FRI, SAT} from 2013-05-01;   # [Fri-Sat weekend since May 2013 (date to verify)]
+
+# Bahrain
+weekend country:BH = {THU, FRI};   # [Thu-Fri weekend (switch date to verify)]
+weekend country:BH = {FRI, SAT} from 2006-09-01;   # [Fri-Sat weekend since September 2006 (date to verify)]
+
+# Central Bank of Bahrain (as its parent country:BH)
+weekend central_bank:CBB = {THU, FRI};   # [Thu-Fri weekend (switch date to verify)]
+weekend central_bank:CBB = {FRI, SAT} from 2006-09-01;   # [Fri-Sat weekend since September 2006 (date to verify)]

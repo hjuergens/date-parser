@@ -1,0 +1,71 @@
+# The move of securities settlement from two business days after the trade (T+2) to one (T+1) on Monday 11 October
+# 2027, in the EU, the United Kingdom, Switzerland and Liechtenstein: the first trade date of the new cycle, the
+# double settlement day after it and the Swiss transition window.
+#
+# Translated from market-calendar rules/catalog/settlement.yaml.
+#
+# How to read a rule: "rule <key> for <event> in <scope> [valid from A to B] = <dates> with kind = ..., cites ...;"
+# says on which days the event <event> happens for the market, country or institution <scope>. The dates are single
+# calendar days, written as year-month-day; "[A : B]" is every day from A to B, both included. "kind = event" marks a
+# dated event that does not change whether the day is a business day. "label practice" marks a rule the market sets
+# for itself. Rules only project: the dates an authority publishes are data that replace a rule's dates for that
+# year, and dates that are only ever published have no rule. "cites" names the source the rule is taken from. The
+# full syntax is in README.md in this directory.
+#
+# Scopes used in this file:
+#   settlement_system:T2S     TARGET2-Securities, the Eurosystem's securities settlement platform (Europe/Berlin).
+#   settlement_system:CREST   CREST, the UK's securities settlement system, run by Euroclear UK & International
+#                             (Europe/London).
+#   settlement_system:SIXSIS  SIX SIS, the central securities depository for Switzerland and Liechtenstein
+#                             (Europe/Zurich).
+
+
+# ===================================================================================================================
+# Go-live: the first trade date that settles at T+1
+# ===================================================================================================================
+
+# European Union: trades on a trading venue settle no later than the first business day after the trade (Central
+# Securities Depositories Regulation, Art. 5(2), as amended).
+rule t2s.t1_go_live for settlement_cycle_change in settlement_system:T2S = 2027-10-11
+  with kind = event
+  cites "Regulation (EU) 2025/2075" art "2" url "https://boe.es/doue/2025/2075/L00001-00004.pdf" label official;
+
+# United Kingdom, on the same day as the EU. The statutory instrument was still a draft on 18 November 2026.
+rule crest.t1_go_live for settlement_cycle_change in settlement_system:CREST = 2027-10-11
+  with kind = event
+  cites "HM Treasury, accelerated settlement (T+1) policy" label official;
+
+# Switzerland and Liechtenstein, through the rules of the SIX exchanges: with the first of the EU and the UK, never
+# before 11 October 2027.
+rule sixsis.t1_go_live for settlement_cycle_change in settlement_system:SIXSIS = 2027-10-11
+  with kind = event
+  cites "swissSPTC T+1 Task Force, final report of 14 November 2025" label practice;
+
+
+# ===================================================================================================================
+# Double settlement day: the trades of Friday 8 October (T+2) and of Monday 11 October (T+1) settle together
+# ===================================================================================================================
+
+# European Union; follows from the go-live.
+rule t2s.t1_double_settlement for double_settlement_day in settlement_system:T2S = 2027-10-12
+  with kind = event;
+
+# United Kingdom; follows from the go-live.
+rule crest.t1_double_settlement for double_settlement_day in settlement_system:CREST = 2027-10-12
+  with kind = event;
+
+# Switzerland and Liechtenstein; stated by the swissSPTC and SIX SIS.
+rule sixsis.t1_double_settlement for double_settlement_day in settlement_system:SIXSIS = 2027-10-12
+  with kind = event
+  cites "swissSPTC Market Practices Handbook, 18 September 2026" label practice;
+
+
+# ===================================================================================================================
+# Swiss transition window
+# ===================================================================================================================
+
+# Issuers are advised not to set key dates of corporate events between 4 and 15 October 2027.
+rule sixsis.t1_transition_window for settlement_transition_window in settlement_system:SIXSIS
+  = [2027-10-04 : 2027-10-15]
+  with kind = event
+  cites "swissSPTC Market Practices Handbook, 18 September 2026" label practice;

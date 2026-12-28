@@ -2,7 +2,7 @@
 # daily US dollar fixing. These are the federal holidays plus Carnival Monday, Carnival Tuesday and Corpus Christi,
 # which are not federal holidays but on which the central bank publishes no PTAX either.
 #
-# Translated from holidays-events rules/catalog/br.yaml.
+# Translated from market-calendar rules/catalog/br.yaml.
 #
 # How to read a rule: "rule <key> for <event> in <scope> [valid from A] = <dates> with kind = ..., cites ...;".
 # The part after "=" is a date expression evaluated for every year: "21 APR" is the twenty-first of April,

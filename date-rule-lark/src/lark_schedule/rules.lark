@@ -1,5 +1,5 @@
 // Rule files: the schedule language (schedule.lark) inside declarations with scope, validity, kind and provenance.
-// From the O-73 draft of holidays-events (docs/rule-grammar.md, section 2); LALR(1), no conflicts.
+// From the O-73 draft of market-calendar (docs/rule-grammar.md, section 2); LALR(1), no conflicts.
 // Three start rules: rule_file (declarations), exprs (one expression, a superset of schedule.lark) and body (what
 // follows "=" in a rule: an expression or ONE OF, for hosts that store the rule text by itself).
 // The extensions of the schedule language are marked with "+".

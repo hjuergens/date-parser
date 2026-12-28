@@ -1,8 +1,8 @@
-# Unused Grammar Features in holidays-events Rules
+# Unused Grammar Features in market-calendar Rules
 
 ## Direct Answer
 
-The following features defined in the Lark grammar (`date-rule-lark/src/lark_schedule/rules.lark`) are **NOT used** in any of the holidays-events rule files:
+The following features defined in the Lark grammar (`date-rule-lark/src/lark_schedule/rules.lark`) are **NOT used** in any of the market-calendar rule files:
 
 ### 1. **Declarations**
 - `calendar KEY = calendar;` - No calendar declarations exist in any rules file
@@ -65,7 +65,6 @@ The following features defined in the Lark grammar (`date-rule-lark/src/lark_sch
 
 ### 9. **Labels**
 - `benchmark`
-- `practice`
 - `secondary`
 
 ### 10. **Precision**
@@ -73,7 +72,7 @@ The following features defined in the Lark grammar (`date-rule-lark/src/lark_sch
 
 ## What IS Used
 
-The holidays-events rules **do use** the following major features:
+The market-calendar rules **do use** the following major features:
 
 ✅ `ANNOUNCED BY ... ELSE ...` - Authority announcements
 ✅ `ONE OF { ... AS name, ... }` - Moon sighting alternatives
@@ -99,33 +98,39 @@ The holidays-events rules **do use** the following major features:
 ✅ References: `@key`
 ✅ ON scope: `> PRECEDING ON scope`
 ✅ Exclude: `date \ {date, ...}` (`zrh.sechselaeuten`); include (`&`, a union) is not used
-✅ Label: `official`
+✅ Labels: `official`, `practice`
 
 ## Files Analyzed
 
-All `*.rules` files in [holidays-events/](../../holidays-events/):
-- `apac_other.rules` (23 rules)
+All `*.rules` files in [market-calendar/](../../market-calendar/):
+- `apac_other.rules` (47 rules)
+- `ar.rules` (4 rules)
 - `br.rules` (16 rules)
 - `ca.rules` (10 rules)
+- `central_banks.rules` (3 rules)
+- `co.rules` (1 rule)
 - `cz.rules` (1 rule)
-- `de_ez.rules` (30 rules)
-- `gcc.rules` (11 rules)
+- `de_ez.rules` (55 rules)
+- `gcc.rules` (19 rules)
 - `issuers.rules` (6 rules)
 - `ru_cis.rules` (9 rules)
+- `settlement.rules` (7 rules)
+- `th.rules` (2 rules)
 - `uk_ch.rules` (41 rules)
 - `us.rules` (41 rules)
-- `weekends.rules` (31 weekend lines)
+- `weekends.rules` (35 weekend lines)
+- `za.rules` (2 rules)
 
-**Total: 188 rules** (190 declarations: two rules have a second version), as in the table of
-[holidays-events/README.md](../../holidays-events/README.md). 187 of them were compared day by day for 2021 to 2031 with
-holidays-events' own engine and all agree; `fed.fomc_press_conference` came later.
+**Total: 264 rules** (268 declarations: three rules have further versions), as in the table of
+[market-calendar/README.md](../../market-calendar/README.md). 249 of them were compared day by day for 2021 to 2031 with
+market-calendar's own engine and all agree; the catalog has no counterpart for the other 15 (`fed.fomc_press_conference` and the Indian rules).
 
 ## Conclusion
 
-The holidays-events rules use approximately **80-90%** of the available grammar features. The unused features are either:
+The market-calendar rules use approximately **80-90%** of the available grammar features. The unused features are either:
 
 1. **Not applicable** to the current set of holidays (e.g., Orthodox Easter for non-Orthodox countries)
 2. **Redundant** with existing patterns (e.g., explicit Hijri methods when implicit works)
 3. **Specialized** features not yet needed (e.g., POSTPONE shifts, calendar declarations)
 
-The grammar is comprehensive and provides good coverage for the holidays-events use case, with room for future expansion.
+The grammar is comprehensive and provides good coverage for the market-calendar use case, with room for future expansion.

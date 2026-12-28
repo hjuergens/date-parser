@@ -3,7 +3,7 @@
 # the Fed's communications blackout, CPI, GDP, personal income and outlays, the monthly jobs report, the New York Fed's
 # Survey of Consumer Expectations, Treasury auctions).
 #
-# Translated from holidays-events rules/catalog/us.yaml.
+# Translated from market-calendar rules/catalog/us.yaml.
 #
 # How to read a rule: "rule <key> for <event> in <scope> [valid from A to B] = <dates> with kind = ..., cites ...;".
 # The part after "=" is a date expression evaluated for every year: "1 JAN" is the first of January, "3 MON JAN" the

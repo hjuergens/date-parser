@@ -32,7 +32,7 @@ date-parser/
 │   │   ├── Production Implementations/ (Actively maintained)
 │   │   │   ├── date-rule-antlr-java     - ANTLR 4 (Java)
 │   │   │   ├── date-rule-antlr-python    - ANTLR 4 (Python)
-│   │   │   ├── date-rule-lark            - Lark (Python, primary for holidays-events)
+│   │   │   ├── date-rule-lark            - Lark (Python, primary for market-calendar)
 │   │   │   ├── date-rule-combinators     - Scala Combinator Parsers
 │   │   │   ├── date-rule-flex-bison      - Flex + Bison (C)
 │   │   │   └── date-rule-sablecc        - SableCC (Java)
@@ -50,7 +50,7 @@ date-parser/
 │   │   └── docs/                  - Documentation generation
 │   │
 │   └── Domain Applications/
-│       └── holidays-events/      - Market-relevant date rules (229 rules)
+│       └── market-calendar/      - Market-relevant date rules (264 rules)
 │
 ├── Supporting Assets/
 │   ├── Examples & Test Data/
@@ -62,7 +62,7 @@ date-parser/
 │   │   └── date-rule-experiments/     - 12 experimental parser implementations
 │   │
 │   └── Scripts & Utilities/
-│       ├── scripts/catalog_cases.py   - Generate test cases from holidays-events
+│       ├── scripts/catalog_cases.py   - Generate test cases from market-calendar
 │       └── scripts/date-holidays/     - Date holiday generation
 │
 └── Project Metadata/
@@ -149,7 +149,7 @@ Axes provide orthogonal ways to categorize and understand the project components
 | Specialization | Description | Primary Implementations |
 |---------------|-------------|------------------------|
 | **General Purpose** | Full grammar support, no specializations | ANTLR-Java, Lark |
-| **Holidays-Events** | Optimized for holidays-events rules | Lark (primary) |
+| **Market-Calendar** | Optimized for market-calendar rules | Lark (primary) |
 | **Financial** | Business day calculations, roll conventions | Lark, ANTLR-Java |
 | **Maturity Rules** | IMM dates, period boundaries | All |
 | **Educational** | Parser comparison, research | All |
@@ -201,7 +201,7 @@ Dimensions provide fine-grained attributes for comparing and evaluating implemen
 |-----------|-------------|---------|--------|
 | **Test Coverage** | % of grammar features tested | 0-100% | >90% |
 | **Test Cases** | Number of test cases | 0-3347 | All shared tests |
-| **Validation Status** | Verified against holidays-events | ✅/❌ | All 229 rules |
+| **Validation Status** | Verified against market-calendar | ✅/❌ | All 249 rules |
 | **Performance Tests** | Benchmark results | Available/Not available | Available |
 
 #### Test Case Distribution
@@ -209,7 +209,7 @@ Dimensions provide fine-grained attributes for comparing and evaluating implemen
 | File | Cases | Description |
 |------|-------|-------------|
 | `examples/schedule.txt` | 537 | Shared test cases |
-| `examples/catalog.txt` | 2,186 | Holiday rule catalog (from holidays-events) |
+| `examples/catalog.txt` | 2,186 | Holiday rule catalog (from market-calendar) |
 | `examples/date-holidays.txt` | 3,347 | Date holiday rules (from date-holidays) |
 | **Total** | **6,070** | All test cases |
 
@@ -217,11 +217,11 @@ Dimensions provide fine-grained attributes for comparing and evaluating implemen
 
 | Implementation | Rules Tested | Agree | Differ | Pass Rate |
 |---------------|--------------|-------|--------|-----------|
-| Lark | 229 | 229 | 0 | 100% |
+| Lark | 249 | 249 | 0 | 100% |
 | ANTLR-Java | 229 | 229 | 0 | 100% |
 | All others | 229 | 229 | 0 | 100% |
 
-**Note**: All implementations agree with holidays-events engine for 2021-2031.
+**Note**: All implementations agree with market-calendar engine for 2021-2031.
 
 ### Dimension 5: Maintenance Metrics
 
@@ -237,7 +237,7 @@ Dimensions provide fine-grained attributes for comparing and evaluating implemen
 
 | Use Case | Primary Implementation | Secondary | Notes |
 |----------|----------------------|-----------|-------|
-| **Holidays-Events** | Lark | ANTLR-Java, ANTLR-Python | Full support for all 229 rules |
+| **Market-Calendar** | Lark | ANTLR-Java, ANTLR-Python | Full support for all 264 rules |
 | **Financial Dates** | Lark, ANTLR-Java | Combinators, Flex+Bison | Business day calculations |
 | **Maturity Rules** | All | - | IMM dates, roll conventions |
 | **Schedule Rules** | All | - | Recurring dates, exceptions |
@@ -292,11 +292,11 @@ Maturity Level
 |---------------|----------|-----------|----------|------------------|-------------|--------------|
 | `date-rule-antlr-java` | Java | ALL(*) | Production | Full | General parsing | ~200 |
 | `date-rule-antlr-python` | Python | ALL(*) | Production | Full | Python ecosystem | ~200 |
-| `date-rule-lark` | Python | Earley/LALR(1) | Production | **Full + Extensions** | **Holidays-events** | ~150 |
+| `date-rule-lark` | Python | Earley/LALR(1) | Production | **Full + Extensions** | **Market-calendar** | ~150 |
 | `date-rule-combinators` | Scala | Recursive Descent | Production | Full | Functional approach | ~250 |
 | `date-rule-flex-bison` | C | LALR(1) | Production | Full | C integration | ~300 |
 
-**Key Insight**: Lark is the **primary implementation** for holidays-events, with ANTLR-Java as the reference Java implementation.
+**Key Insight**: Lark is the **primary implementation** for market-calendar, with ANTLR-Java as the reference Java implementation.
 
 ### Secondary Implementations (Tier 2)
 
@@ -343,7 +343,7 @@ All located in `date-rule-experiments/`:
 ### 2. Primary Use Case Hierarchy
 
 ```
-Level 1: Holidays-Events Rules (229 rules, validated 2021-2031)
+Level 1: Market-Calendar Rules (249 rules, validated 2021-2031)
     ↓
 Level 2: Financial Date Calculations (Business days, roll conventions)
     ↓
@@ -383,7 +383,7 @@ Level 4: Education/Research (Parser comparison, teaching)
 
 ✅ **Strengths**:
 - 6,070+ shared test cases across all implementations
-- All 229 holidays-events rules validated against reference engine
+- All 249 market-calendar rules validated against reference engine
 - 100% agreement for 2021-2031 (12 years of data)
 - Automated generation of test cases from external sources
 
@@ -410,7 +410,7 @@ Level 4: Education/Research (Parser comparison, teaching)
    - Maintenance status
 
 3. **Use Case Mapping**: Provide a decision guide:
-   - "I need to parse holidays-events rules" → Lark (Python) or ANTLR-Java
+   - "I need to parse market-calendar rules" → Lark (Python) or ANTLR-Java
    - "I need C integration" → Flex+Bison
    - "I need functional programming" → Combinators (Scala)
    - "I need Java" → ANTLR-Java or Bison
@@ -423,7 +423,7 @@ Level 4: Education/Research (Parser comparison, teaching)
 ### For Development
 
 1. **Focus on Core**: Maintain 5 production implementations as primary:
-   - Lark (Python, primary for holidays-events)
+   - Lark (Python, primary for market-calendar)
    - ANTLR-Java (Java, reference implementation)
    - ANTLR-Python (Python, alternative)
    - Combinators (Scala, functional approach)
@@ -438,7 +438,7 @@ Level 4: Education/Research (Parser comparison, teaching)
    - Ensure all implementations pass the same test suites
    - Add performance benchmarks
    - Add cross-implementation consistency tests
-   - Automate validation against holidays-events
+   - Automate validation against market-calendar
 
 4. **Feature Parity**:
    - Ensure all production implementations support the full grammar
@@ -448,7 +448,7 @@ Level 4: Education/Research (Parser comparison, teaching)
 ### For Users
 
 1. **Primary Choice**:
-   - **Python users**: Lark (primary for holidays-events)
+   - **Python users**: Lark (primary for market-calendar)
    - **Java users**: ANTLR-Java (reference implementation)
    - **Scala users**: Combinators (functional approach)
    - **C users**: Flex+Bison (low-level integration)
@@ -496,7 +496,7 @@ Level 4: Education/Research (Parser comparison, teaching)
 
 | Use Case | Recommended | Alternatives | Notes |
 |----------|-------------|--------------|-------|
-| Holidays-Events Rules | **Lark** | ANTLR-Java, ANTLR-Python | Full support, validated |
+| Market-Calendar Rules | **Lark** | ANTLR-Java, ANTLR-Python | Full support, validated |
 | Financial Applications | **Lark**, ANTLR-Java | Combinators | Business day support |
 | Java Integration | **ANTLR-Java** | Bison, CUP-JFlex, SableCC | Multiple options |
 | Python Integration | **Lark** | ANTLR-Python | Lark is native Python |

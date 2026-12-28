@@ -76,7 +76,7 @@ catalog.holidays("country:JP", 2026)        # Occurrence(date, rule, ...), as in
 - The declaration words are literals, so a lower-case word such as `short_day` is never a `KEY`. In the ANTLR grammar,
   the rule `name` lets the words of kinds, precisions and labels also be keys and event classes
   (`rule il.zahav for short_day ... with kind = short_day`). Lark's contextual lexer doesn't need that rule.
-- Every rule file of [holidays-events](../holidays-events/) gives the same 3915 dates (2021 to 2031) as with Lark.
+- Every rule file of [market-calendar](../market-calendar/) gives the same dates (5088 for 2021 to 2031) as with Lark.
 
 ## Status
 

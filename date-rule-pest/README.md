@@ -74,9 +74,9 @@ catalog.schedule("T > SPOT EURUSD ON usd_eur")?.eval(&catalog.context(trade, Non
 
 Scopes and their weekends, `ON` calendars with `ignore at T + 1 unless {…}`, the passes over rules that read the
 holidays of their own scope, `ONE OF` alternatives, announcements and the load errors (cyclic or unknown references,
-overlapping versions) work as described for [date-rule-lark](../date-rule-lark/README.md#rule-files). For the rule
-files of [holidays-events](../holidays-events/) that load on their own, the holidays of every scope in 2025 to 2027 are
-the same as Lark's.
+overlapping versions) work as described for [date-rule-lark](../date-rule-lark/README.md#rule-files). The rule
+files of [market-calendar](../market-calendar/), loaded together, give the same dates in every scope for 2021 to 2031 as
+with Lark.
 
 ## Status
 

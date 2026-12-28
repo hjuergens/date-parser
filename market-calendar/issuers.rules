@@ -1,7 +1,7 @@
 # Corporate events of a fixed list of six listed companies ("issuers"): the days on which each publishes its
 # results (earnings releases), holds its annual general meeting (AGM), and the ex-dividend day of its shares.
 #
-# Translated from holidays-events rules/catalog/issuers.yaml.
+# Translated from market-calendar rules/catalog/issuers.yaml.
 #
 # How to read a rule: "rule <key> for <event> in <scope> = <dates> with kind = ..., cites ...;" says on which days
 # the event <event> happens for the company <scope>. Rules only project: the dates an authority publishes are data

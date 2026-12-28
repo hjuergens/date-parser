@@ -2,7 +2,7 @@
 # run by Payments Canada, is closed. Lynx closes on the federal statutory holidays; when such a holiday falls on a
 # Saturday or Sunday, the system closes on the next business day instead.
 #
-# Translated from holidays-events rules/catalog/ca.yaml.
+# Translated from market-calendar rules/catalog/ca.yaml.
 #
 # How to read a rule: "rule <key> for <event> in <scope> [valid from A] = <dates> with kind = ..., cites ...;".
 # The part after "=" is a date expression evaluated for every year: "1 JUL" is the first of July, "1 MON SEP" the

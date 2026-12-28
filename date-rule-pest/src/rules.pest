@@ -1,5 +1,5 @@
 // Rule files: the schedule language inside declarations with scope, validity, kind and provenance, as drafted for the
-// rule catalog of holidays-events (docs/rule-grammar.md, O-74); a PEG like rulefile.pegjs (date-rule-peg).
+// rule catalog of market-calendar (docs/rule-grammar.md, O-74); a PEG like rulefile.pegjs (date-rule-peg).
 // Two start rules: rule_file (declarations) and rule_schedule (one expression list, for catalog.schedule()).
 // The nodes have the names of schedule.pest where they mean the same, so one builder (tree.rs) reads both grammars.
 // Keywords end at a word boundary (word_end), so T is not the start of TOM, OR not the start of ORTHODOX.

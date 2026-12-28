@@ -1,0 +1,94 @@
+# Rate decisions of five more central banks: Mexico, Türkiye, Sweden, Norway and South Africa. (Those of other banks
+# are in the files of their regions.)
+#
+# Translated from market-calendar rules/catalog/central_banks.yaml.
+#
+# How to read a rule: "rule <key> for <event> in <scope> [valid from A to B] = <dates> with kind = ..., cites ...;"
+# says on which days the event <event> happens for the market, country or institution <scope>. The part after "=" is
+# a date expression evaluated once per year: "8 FEB > PRECEDING" is 8 February or, on a weekend, the business day
+# before. "kind = event" marks a dated event that does not change whether the day is a business day; "precision =
+# month" says that only the month is reliable and the day an estimate (the median of the known days). Rules only
+# project: the dates an authority publishes are data that replace a rule's dates for that year, and dates that are
+# only ever published have no rule. "cites" names the source the rule is taken from. The full syntax is in README.md
+# in this directory.
+#
+# Scopes used in this file:
+#   central_bank:BANXICO     Banco de México, the central bank of Mexico (America/Mexico_City).
+#   central_bank:CBRT        Central Bank of the Republic of Türkiye (Europe/Istanbul).
+#   central_bank:RIKSBANK    Sveriges Riksbank, the central bank of Sweden (Europe/Stockholm).
+#   central_bank:NORGESBANK  Norges Bank, the central bank of Norway (Europe/Oslo).
+#   central_bank:SARB        South African Reserve Bank (Africa/Johannesburg).
+
+
+# ===================================================================================================================
+# Banco de México (central_bank:BANXICO)
+# ===================================================================================================================
+
+# Monetary policy statement, eight a year, always on a Thursday at 13:00. The bank publishes the next year's calendar
+# in December; those dates always win. The months were the same in every year from 2022 to 2027 (48 of 48
+# statements), so beyond the calendar only the month is projected.
+rule banxico.mp_decision for banxico_decision in central_bank:BANXICO
+  = 8 FEB > PRECEDING, 25 MAR > PRECEDING, 10 MAY > PRECEDING, 24 JUN > PRECEDING,
+    9 AUG > PRECEDING, 25 SEP > PRECEDING, 7 NOV > PRECEDING, 16 DEC > PRECEDING
+  with kind = event, precision = month, note "Eight statements a year, always a Thursday; beyond the calendar only the month is projected (day estimated)"
+  cites "Banco de México, calendar of monetary policy statements, minutes and reports" url "https://www.banxico.org.mx/monetary-policy/d/%7B0C35369C-BF8F-E5A8-7710-FD5A6716474F%7D.pdf" label official;
+
+# Minutes of the monetary policy meeting, two weeks after each statement; those of December in early January.
+# No rule: the dates are only announced (banxico_mp_calendar); they are data for the evaluator, under the key
+# banxico.mp_minutes.
+
+
+# ===================================================================================================================
+# Central Bank of the Republic of Türkiye (central_bank:CBRT)
+# ===================================================================================================================
+
+# Monetary Policy Committee decision, eight a year. The bank's calendar reaches about 18 months ahead; those dates
+# always win. All 20 meetings of the calendars for 2026 to June 2028 fall in the same months, so beyond the calendar
+# only the month is projected.
+rule cbrt.mpc_decision for cbrt_decision in central_bank:CBRT
+  = 21 JAN > PRECEDING, 16 MAR > PRECEDING, 22 APR > PRECEDING, 11 JUN > PRECEDING,
+    22 JUL > PRECEDING, 13 SEP > PRECEDING, 21 OCT > PRECEDING, 13 DEC > PRECEDING
+  with kind = event, precision = month, note "Eight decisions a year; beyond the calendar only the month is projected (day estimated)"
+  cites "CBRT, Monetary Policy Committee meeting and reports calendar" url "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Announcements/Calendar" label official;
+
+# Summary of the Monetary Policy Committee meeting, about a week after each decision.
+# No rule: the dates are only announced (cbrt_mpc_calendar); they are data for the evaluator, under the key
+# cbrt.mpc_summary.
+
+
+# ===================================================================================================================
+# Sveriges Riksbank (central_bank:RIKSBANK)
+# ===================================================================================================================
+
+# Monetary policy decision; the date is its publication at 09:30, the business day after the meeting. Eight a year,
+# from the bank's calendar; those dates always win. Six months were the same in 2026 and 2027 and are projected
+# (month only). The other two decisions moved (January and November 2026, February and October 2027) and appear only
+# once announced.
+rule riksbank.mp_decision for riksbank_decision in central_bank:RIKSBANK
+  = 22 MAR > PRECEDING, 6 MAY > PRECEDING, 19 JUN > PRECEDING, 19 AUG > PRECEDING,
+    23 SEP > PRECEDING, 16 DEC > PRECEDING
+  with kind = event, precision = month, note "Eight decisions a year; only the six in stable months are projected (day estimated)"
+  cites "Sveriges Riksbank, calendar of the year" url "https://www.riksbank.se/en-gb/press-and-published/calendar/calendar-2027/" label official;
+
+# Minutes of the monetary policy meeting, about a week after each decision, 09:30.
+# No rule: the dates are only announced (riksbank_calendar); they are data for the evaluator, under the key
+# riksbank.mp_minutes.
+
+
+# ===================================================================================================================
+# Norges Bank (central_bank:NORGESBANK)
+# ===================================================================================================================
+
+# Policy rate decision, eight a year, 10:00. The bank lists the decisions of the next year; no pattern is projected.
+# No rule: the dates are only announced (norges_bank_rate_calendar); they are data for the evaluator, under the key
+# norges_bank.rate_decision.
+
+
+# ===================================================================================================================
+# South African Reserve Bank (central_bank:SARB)
+# ===================================================================================================================
+
+# Monetary Policy Committee decision, six a year; the bank lists the dates of the next year without a time. No
+# pattern is projected.
+# No rule: the dates are only announced (sarb_mpc_dates); they are data for the evaluator, under the key
+# sarb.mpc_decision.

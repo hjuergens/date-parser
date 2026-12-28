@@ -1,0 +1,30 @@
+# Thailand: two additional closures of the Stock Exchange in 2026. The regular holidays are not rules in the catalog;
+# it takes them from software libraries, which lack these two days.
+#
+# Translated from market-calendar rules/catalog/th.yaml.
+#
+# How to read a rule: "rule <key> for <event> in <scope> [valid from A to B] = <dates> with kind = ..., cites ...;"
+# says on which days the event <event> happens for the market, country or institution <scope>. The dates are single
+# calendar days, written as year-month-day; "[A : B]" is every day from A to B. "kind = closed" marks a day on which
+# the market is shut. Rules only project: the dates an authority publishes are data that replace a rule's dates for
+# that year, and dates that are only ever published have no rule. "cites" names the source the rule is taken from.
+# The full syntax is in README.md in this directory.
+#
+# Scopes used in this file:
+#   exchange:XBKK  Stock Exchange of Thailand, Bangkok (market identifier code XBKK) (Asia/Bangkok).
+
+
+# ===================================================================================================================
+# Stock Exchange of Thailand (exchange:XBKK)
+# ===================================================================================================================
+
+# Additional special holiday, Friday 16 October 2026 (SET notification as amended on 16 June 2026).
+rule xbkk.special_holiday_2026_10_16 for extraordinary_holiday in exchange:XBKK = 2026-10-16
+  with kind = closed
+  cites "Stock Exchange of Thailand: SET and TFEX holidays per year" url "https://www.set.or.th/en/about/event-calendar/holiday?year=2026" label official;
+
+# Additional special holiday, Wednesday 16 December 2026, for the royal cremation of Queen Sirikit (SET notification
+# as amended on 19 November 2026).
+rule xbkk.special_holiday_2026_12_16 for royal_funeral in exchange:XBKK = 2026-12-16
+  with kind = closed
+  cites "Stock Exchange of Thailand: SET and TFEX holidays per year" url "https://www.set.or.th/en/about/event-calendar/holiday?year=2026" label official;

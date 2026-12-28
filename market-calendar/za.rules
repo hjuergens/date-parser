@@ -1,0 +1,32 @@
+# South Africa: Christmas Day and the Day of Goodwill. The other holidays are not rules in the catalog; it takes them
+# from software libraries.
+#
+# Translated from market-calendar rules/catalog/za.yaml.
+#
+# How to read a rule: "rule <key> for <event> in <scope> [valid from A to B] = <dates> with kind = ..., cites ...;"
+# says on which days the event <event> happens for the market, country or institution <scope>. The part after "=" is
+# a date expression evaluated once per year: "26 DEC {SUN + 1D}" is 26 December, moved by one day when it falls on a
+# Sunday. "kind = closed" marks a public holiday. Rules only project: the dates an authority publishes are data that
+# replace a rule's dates for that year, and dates that are only ever published have no rule. "cites" names the source
+# the rule is taken from. The full syntax is in README.md in this directory.
+#
+# Scopes used in this file:
+#   country:ZA  South Africa, country (Africa/Johannesburg).
+
+
+# ===================================================================================================================
+# South Africa (country:ZA)
+# Under section 2(1) of the Public Holidays Act, in force since 1 January 1995, the Monday after a holiday that falls on a
+# Sunday is a public holiday.
+# ===================================================================================================================
+
+# Christmas Day, 25 December. On a Sunday the following Monday is already the Day of Goodwill, so the Act adds no
+# day; the Tuesday was a holiday in 2011, 2016 and 2022 only because the President declared it.
+rule za.christmas_day for christmas_day in country:ZA valid from 1995-01-01 = 25 DEC
+  with kind = closed
+  cites "Public Holidays Act 36 of 1994, South Africa" art "Schedule 1" url "https://www.gov.za/about-sa/public-holidays" label official;
+
+# Day of Goodwill, 26 December; from a Sunday moved to Monday 27 December (2021, 2027, 2032).
+rule za.day_of_goodwill for boxing_day in country:ZA valid from 1995-01-01 = 26 DEC {SUN + 1D}
+  with kind = closed
+  cites "Public Holidays Act 36 of 1994, South Africa" art "s. 2(1), Schedule 1" url "https://www.gov.za/about-sa/public-holidays" label official;

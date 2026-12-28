@@ -2,7 +2,7 @@
 # consumer price index release, the holidays of the SIX Swiss Exchange and of the Swiss payment systems SIC and
 # euroSIC, and the Swiss National Bank's December rate decision.
 #
-# Translated from holidays-events rules/catalog/uk_ch.yaml.
+# Translated from market-calendar rules/catalog/uk_ch.yaml.
 #
 # How to read a rule: "rule <key> for <event> in <scope> = <dates> with kind = ... cites ...;" says on which days the
 # event <event> happens for the market, country or institution <scope>. The part after "=" is a date expression that

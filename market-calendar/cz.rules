@@ -1,7 +1,7 @@
 # Czechia: the monetary-policy meetings of the Czech National Bank's Bank Board.
 #
-# Translated from holidays-events rules/catalog/cz.yaml. (Czech public holidays are not written as rules in that
-# catalog: holidays-events takes them from software libraries, python-holidays for Czechia, QuantLib's Prague Stock
+# Translated from market-calendar rules/catalog/cz.yaml. (Czech public holidays are not written as rules in that
+# catalog: market-calendar takes them from software libraries, python-holidays for Czechia, QuantLib's Prague Stock
 # Exchange calendar and exchange_calendars' XPRA, and checks them against the days on which the Czech National Bank
 # publishes its daily FX fixing. So this file has no holiday rules.)
 #

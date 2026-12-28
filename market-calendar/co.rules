@@ -1,0 +1,27 @@
+# Colombia: the yearly bank closing day (cierre bancario).
+#
+# Translated from market-calendar rules/catalog/co.yaml.
+#
+# How to read a rule: "rule <key> for <event> in <scope> [valid from A to B] = <dates> with kind = ..., cites ...;"
+# says on which days the event <event> happens for the market, country or institution <scope>. The part after "=" is
+# a date expression evaluated once per year: "1 DEC > EOM > PRECEDING" takes the last day of December and moves it,
+# if it is not a business day, to the business day before. "kind = closed" marks a day on which the market is shut.
+# Rules only project: the dates an authority publishes are data that replace a rule's dates for that year, and dates
+# that are only ever published have no rule. "cites" names the source the rule is taken from. The full syntax is in
+# README.md in this directory.
+#
+# Scopes used in this file:
+#   segment:CO_FX  The COP/USD market: the days for which Banco de la República calculates the TRM, the official
+#                  rate (America/Bogota).
+
+
+# ===================================================================================================================
+# COP/USD market (segment:CO_FX)
+# ===================================================================================================================
+
+# The last business day of the year: Banco de la República runs none of its payment and securities services, so no
+# TRM is calculated and the market does not settle. The bank announces the day each year by circular; that date
+# always wins. The TRM history agrees for 2015 to 2025 (11 of 11 years).
+rule co_fx.bank_closing_day for bank_closing_day in segment:CO_FX = 1 DEC > EOM > PRECEDING
+  with kind = closed
+  cites "Banco de la República, circular GE-0242 of 18 September 2024" label official;

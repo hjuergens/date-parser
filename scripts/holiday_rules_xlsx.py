@@ -1,4 +1,4 @@
-"""Writes holidays-events/holiday-rules.xlsx: the holiday, central-bank and fixing-calendar rules of holidays-events.
+"""Writes market-calendar/holiday-rules.xlsx: the holiday, central-bank and fixing-calendar rules of market-calendar.
 
 Sheets: Holidays (closing days and early closes), Central banks (all rules of central-bank scopes) and Fixing (the
 calendars of SOFR, €STR, SONIA, SARON, TONA, CORRA, PTAX and the BRL NDF, and the LPR). The key is the series key of
@@ -15,7 +15,7 @@ from openpyxl.styles import Alignment, Font
 
 ROOT = Path(__file__).resolve().parent.parent
 args = sys.argv[1:]
-src = Path(args[0]) if len(args) > 0 else ROOT / "holidays-events"
+src = Path(args[0]) if len(args) > 0 else ROOT / "market-calendar"
 out = Path(args[1]) if len(args) > 1 else src / "holiday-rules.xlsx"
 event_key = Path(args[2]) if len(args) > 2 else ROOT.parent / "market-calendar" / "docs" / "event-key.md"
 
@@ -133,7 +133,7 @@ for fixing, calendar, scopes in FIXINGS:
     for scope in scopes:
         stype, code = scope.split(":")
         if not any(r["Scope type"] == stype and r["Key"].endswith(":" + code) for r in rows):
-            ws.append([fixing, calendar, "", "", "", f"No rules for {scope} in holidays-events yet.", stype])
+            ws.append([fixing, calendar, "", "", "", f"No rules for {scope} in market-calendar yet.", stype])
             count += 1
         for r in sorted((r for r in rows if r["Scope type"] == stype and r["Key"].endswith(":" + code)
                          and (calendar == "event" or r["Kind"] == "closed")),

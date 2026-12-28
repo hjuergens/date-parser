@@ -5,7 +5,7 @@ Chinese) and conditional dates (`24 DEC IF MON TUE WED THU`) followed, tested wi
 (`examples/catalog.txt`); see TODO.md for what is still open.
 
 ## Context
-The holidays-events catalog (`../holidays-events/rules/catalog/us.yaml` and siblings) describes market closures
+The market-calendar catalog (`../market-calendar/rules/catalog/us.yaml` and siblings) describes market closures
 as typed rules: `fixed_gregorian`, `nth_weekday`, `last_weekday`, `easter_offset`, `observance_shift`,
 `relative_to_event`, `last_business_day`, `nth_weekday_prev_business`, and lunar types (`hijri_fixed`,
 `chinese_lunisolar`, `hebrew`). The user wants the date-parser grammar to express these rules. Decided:

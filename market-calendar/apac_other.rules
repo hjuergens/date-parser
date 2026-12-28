@@ -1,10 +1,12 @@
 # Asia-Pacific and other markets: the rate decisions and minutes of the central banks of Japan, China, Korea, India,
 # Malaysia, Indonesia, Thailand, Singapore, the Philippines, Taiwan, Australia, New Zealand and Hong Kong; Japan's
 # GDP release; China's Spring Festival holiday and its make-up working days; the Muhurat trading session of the
-# National Stock Exchange of India; India's national holidays, the bank Saturdays and the NSE trading holidays; Yom Kippur at the Tel Aviv Stock Exchange; the quarterly MSCI index review; and
-# the closing days of two payment systems: BOJ-NET (Japanese yen) and RITS (Australian dollar).
+# National Stock Exchange of India; India's national holidays, the bank Saturdays and the NSE trading holidays; Yom
+# Kippur at the Tel Aviv Stock Exchange; the quarterly MSCI index review; the closing days of two payment
+# systems: BOJ-NET (Japanese yen) and RITS (Australian dollar); and the days on which Australian dollars have no
+# value date.
 #
-# Translated from holidays-events rules/catalog/apac_other.yaml.
+# Translated from market-calendar rules/catalog/apac_other.yaml.
 #
 # How to read a rule: "rule <key> for <event> in <scope> = <dates> with kind = ... cites ...;" says on which days the
 # event <event> happens for the market, country or institution <scope>. The part after "=" is a date expression that
@@ -27,7 +29,7 @@
 # until 4 January 2026).
 #
 # Projected meeting dates: many central banks publish their meeting dates only a year or so ahead. For years not yet
-# published, holidays-events projects a date only where the bank itself states a pattern or where an observed pattern
+# published, market-calendar projects a date only where the bank itself states a pattern or where an observed pattern
 # hit the bank's own dates exactly at least 80% of the time over at least two years. Where only the month is stable,
 # the rule gives one "representative" day in that month (usually the median of the past days), moved to the business
 # day before when it falls on a weekend, and marks the rule "precision = month".
@@ -62,6 +64,7 @@
 #                              (Asia/Tokyo); in operation since 1 October 1988.
 #   settlement_system:RITS     RITS (Reserve Bank Information and Transfer System), the Reserve Bank of Australia's
 #                              real-time gross settlement system for Australian dollars (Australia/Sydney).
+#   currency:AUD               The Australian dollar: the days that are no value dates (Australia/Sydney).
 
 
 # ===================================================================================================================
@@ -301,7 +304,7 @@ rule rbi.mpc_decision for rbi_decision in central_bank:RBI
   cites "Reserve Bank of India Monetary Policy Committee meeting schedule, Reserve Bank of India" url "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=62422" label official;
 
 
-# The second and fourth Saturday of every month (not from the holidays-events catalog): public holidays for banks in
+# The second and fourth Saturday of every month (not from the market-calendar catalog): public holidays for banks in
 # all of India under section 25 of the Negotiable Instruments Act, 1881, from 1 September 2015 (Government of India
 # notification, RBI press release of August 2015; the release itself is still to be verified). The first, third and
 # fifth Saturdays are working days for bank branches. central_bank:RBI keeps the Saturday-Sunday weekend (as do subdivision:IN_MH, the business centre
@@ -316,7 +319,7 @@ rule rbi.second_fourth_saturday for bank_saturday in central_bank:RBI valid from
 # India (country:IN)
 # ===================================================================================================================
 
-# Not from the holidays-events catalog: written in date-parser from the RBI holiday matrix (as recorded in
+# Not from the market-calendar catalog: written in date-parser from the RBI holiday matrix (as recorded in
 # market-calendar). The three national holidays are fixed dates and are not moved when they fall on a weekend. The
 # other bank holidays (Holi, Diwali, Eid, Good Friday, ...) follow the central and state governments' notified lists,
 # which give the exact day; they have no rule here (the NSE's are in the NSE section). A scope list names
@@ -572,3 +575,92 @@ rule rits.christmas_day for christmas_day in settlement_system:RITS = 25 DEC {SA
 rule rits.boxing_day for boxing_day in settlement_system:RITS = 26 DEC {SAT + 2D, SUN + 2D}
   with kind = closed
   cites "Reserve Bank of Australia bank holidays and RITS closures, Reserve Bank of Australia" url "https://www.rba.gov.au/schedules-events/bank-holidays/" label official;
+
+
+# ===================================================================================================================
+# Australian dollar value dates (currency:AUD)
+# Australian dollars do not settle on the bank holidays of Sydney, although RITS (above) opens on days that
+# are holidays in New South Wales only: CLS settles no Australian dollars then (RBA, Evening Session Arrangements on Non-FX
+# Days). So these are the days observed in New South Wales in the Reserve Bank's bank holiday list. Holidays of Victoria
+# alone, such as the Melbourne Cup, stay value dates.
+# ===================================================================================================================
+
+# New Year's Day, 1 January; from a Saturday or Sunday moved to the Monday.
+rule aud.new_years_day for new_years_day in currency:AUD = 1 JAN {SAT + 2D, SUN + 1D}
+  with kind = closed
+  cites "Reserve Bank of Australia bank holidays and RITS closures, Reserve Bank of Australia" url "https://www.rba.gov.au/schedules-events/bank-holidays/" label official;
+
+# Australia Day, 26 January; from a Saturday or Sunday moved to the Monday.
+rule aud.australia_day for australia_day in currency:AUD = 26 JAN {SAT + 2D, SUN + 1D}
+  with kind = closed
+  cites "Reserve Bank of Australia bank holidays and RITS closures, Reserve Bank of Australia" url "https://www.rba.gov.au/schedules-events/bank-holidays/" label official;
+
+# Good Friday, two days before Easter Sunday.
+rule aud.good_friday for good_friday in currency:AUD = EASTER - 2D
+  with kind = closed
+  cites "Reserve Bank of Australia bank holidays and RITS closures, Reserve Bank of Australia" url "https://www.rba.gov.au/schedules-events/bank-holidays/" label official;
+
+# Easter Monday, the day after Easter Sunday.
+rule aud.easter_monday for easter_monday in currency:AUD = EASTER + 1D
+  with kind = closed
+  cites "Reserve Bank of Australia bank holidays and RITS closures, Reserve Bank of Australia" url "https://www.rba.gov.au/schedules-events/bank-holidays/" label official;
+
+# Anzac Day, 25 April. New South Wales does not move it, except in 2026 and 2027, when a weekend day is made up on
+# the Monday (Saturday 25 April 2026: Monday 27 April; Sunday 25 April 2027: Monday 26 April).
+rule aud.anzac_day for anzac_day in currency:AUD valid to 2025-12-31 = 25 APR
+  with kind = closed
+  cites "Reserve Bank of Australia bank holidays and RITS closures, Reserve Bank of Australia" url "https://www.rba.gov.au/schedules-events/bank-holidays/" label official;
+
+# Anzac Day in 2026 and 2027: a weekend day is made up on the Monday.
+rule aud.anzac_day for anzac_day in currency:AUD valid from 2026-01-01 to 2027-12-31 = 25 APR {SAT + 2D, SUN + 1D}
+  with kind = closed
+  cites "Reserve Bank of Australia bank holidays and RITS closures, Reserve Bank of Australia" url "https://www.rba.gov.au/schedules-events/bank-holidays/" label official;
+
+# Anzac Day from 2028: not moved again.
+rule aud.anzac_day for anzac_day in currency:AUD valid from 2028-01-01 = 25 APR
+  with kind = closed
+  cites "Reserve Bank of Australia bank holidays and RITS closures, Reserve Bank of Australia" url "https://www.rba.gov.au/schedules-events/bank-holidays/" label official;
+
+# King's Birthday, the second Monday of June.
+rule aud.kings_birthday for kings_birthday in currency:AUD = 2 MON JUN
+  with kind = closed
+  cites "Reserve Bank of Australia bank holidays and RITS closures, Reserve Bank of Australia" url "https://www.rba.gov.au/schedules-events/bank-holidays/" label official;
+
+# Bank Holiday, the first Monday of August: the banks of New South Wales close; not a state-wide public holiday, and
+# RITS is open.
+rule aud.bank_holiday for nsw_bank_holiday in currency:AUD = 1 MON AUG
+  with kind = closed
+  cites "Reserve Bank of Australia bank holidays and RITS closures, Reserve Bank of Australia" url "https://www.rba.gov.au/schedules-events/bank-holidays/" label official;
+
+# Labour Day in New South Wales, the first Monday of October; RITS is open.
+rule aud.labour_day for labour_day_au in currency:AUD = 1 MON OCT
+  with kind = closed
+  cites "Reserve Bank of Australia bank holidays and RITS closures, Reserve Bank of Australia" url "https://www.rba.gov.au/schedules-events/bank-holidays/" label official;
+
+# Christmas Day, 25 December; from a Saturday to Monday the 27th, from a Sunday to Tuesday the 27th.
+rule aud.christmas_day for christmas_day in currency:AUD = 25 DEC {SAT + 2D, SUN + 2D}
+  with kind = closed
+  cites "Reserve Bank of Australia bank holidays and RITS closures, Reserve Bank of Australia" url "https://www.rba.gov.au/schedules-events/bank-holidays/" label official;
+
+# Boxing Day, 26 December; from a Saturday to Monday the 28th, from a Sunday to Tuesday the 28th.
+rule aud.boxing_day for boxing_day in currency:AUD = 26 DEC {SAT + 2D, SUN + 2D}
+  with kind = closed
+  cites "Reserve Bank of Australia bank holidays and RITS closures, Reserve Bank of Australia" url "https://www.rba.gov.au/schedules-events/bank-holidays/" label official;
+
+
+# ===================================================================================================================
+# Rules of the catalog that the language can't express
+# They depend on calendars the evaluators here don't compute; market-calendar projects them with its own engine. Their dates
+# can be given to the evaluator as data, like announced ones.
+# ===================================================================================================================
+
+# Eid al-Fitr and Eid al-Adha in Indonesia, Malaysia, Brunei and Singapore: Shawwal and Dhu al-Hijja start on the day
+# after the first evening on which the new moon at sunset stands high enough and far enough from the sun at one of
+# the country's sites (the MABIMS crescent criterion, since 2022: 3 degrees high and 6.4 degrees from the sun). The
+# language has the computed Umm al-Qura calendar, which can be a day off.
+# No rule: id.eid_al_fitr, id.eid_al_adha, my.eid_al_fitr, my.eid_al_adha, bn.eid_al_fitr, bn.eid_al_adha,
+# sg.eid_al_fitr, sg.eid_al_adha.
+
+# Janmashtami, Durga Puja and Buddha Purnima in Bangladesh, by the Hindu lunisolar calendar. The grammar has HINDU,
+# but no evaluator here computes it.
+# No rule: bd.janmashtami, bd.durga_puja, bd.buddha_purnima.

@@ -1,5 +1,5 @@
 """Rule files (rules.lark): the schedule language inside declarations, as drafted for the rule catalog of
-holidays-events (docs/rule-grammar.md, O-74).
+market-calendar (docs/rule-grammar.md, O-74).
 
 parse_rules(text) returns a catalog.RuleCatalog; this module only turns the parse tree into its declarations with the
 functions of catalog.py, which the other Python modules share. parse_body(text) parses what follows "=" in a rule, for

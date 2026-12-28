@@ -1,18 +1,18 @@
-# Projection rules of holidays-events
+# Projection rules of market-calendar
 
-This directory holds the date rules of **holidays-events**, written in the rule language of this repository
-(date-parser). You need no knowledge of either project to read them; this page explains what they are, how to read
+This directory holds the date rules of **market-calendar** (a project of its own, called holidays-events until
+November 2026), written in the rule language of this repository (date-parser). You need no knowledge of either project to read them; this page explains what they are, how to read
 them, how to run them and how far they can be trusted.
 
 ## 1. What these files are
 
-holidays-events is a system that collects **market-relevant dates**: public holidays, days on which stock exchanges
+market-calendar is a system that collects **market-relevant dates**: public holidays, days on which stock exchanges
 and payment systems are closed or close early, central-bank rate decisions and minutes, and the release days of
 statistics such as consumer prices, GDP or the US jobs report. Its main input is what the responsible authority
 publishes (an exchange's holiday calendar, a central bank's meeting schedule, a statistics office's release
 calendar).
 
-Authorities publish only a year or two ahead. For the years beyond, holidays-events **projects** dates from rules:
+Authorities publish only a year or two ahead. For the years beyond, market-calendar **projects** dates from rules:
 "the third Monday in January", "Easter Sunday minus two days", "the fourth Thursday of the meeting month". These
 files are those rules. Two principles apply throughout:
 
@@ -24,8 +24,8 @@ files are those rules. Two principles apply throughout:
   own dates exactly at least 80% of the time over at least two years. Where no pattern is good enough, there is no rule:
   the dates exist only once the authority publishes them, and a comment in the file says so.
 
-Each rule was translated from the holidays-events rule catalog (one YAML file per region, named in each file's
-header) and checked day by day against holidays-events' own rule engine (section 6).
+Each rule was translated from the market-calendar rule catalog (one YAML file per region, named in each file's
+header) and checked day by day against market-calendar's own rule engine (section 6).
 
 ## 2. Reading guide
 
@@ -64,7 +64,9 @@ A scope is written `type:CODE`. The types used here:
 | `exchange` | a stock or derivatives exchange, coded by its market identifier code (ISO 10383 MIC) | `exchange:XNYS` (New York Stock Exchange), `exchange:XETR` (Xetra), `exchange:XSAU` (Saudi Exchange) |
 | `central_bank` | a central bank: its closing days and its decisions | `central_bank:FED`, `central_bank:BOE`, `central_bank:BCB` |
 | `settlement_system` | a payment system (real-time gross settlement) and its closing days | `settlement_system:TARGET2` (euro), `settlement_system:LYNX` (Canada), `settlement_system:SIC` (Switzerland) |
-| `segment` | a market segment with its own calendar | `segment:US_BOND` (US dollar bond market, following SIFMA's recommendations) |
+| `segment` | a market segment with its own calendar | `segment:US_BOND` (US dollar bond market, following SIFMA's recommendations), `segment:DE_WPHG` (trading days under the German Securities Trading Act) |
+| `subdivision` | a state or city with holidays of its own | `subdivision:DE_HE` (Hesse), `subdivision:BR_SAO` (São Paulo) |
+| `currency` | a currency: the days on which it does not settle | `currency:AUD` |
 | `statistics_office` | an office that publishes statistics | `statistics_office:BLS`, `statistics_office:ONS`, `statistics_office:EUROSTAT` |
 | `issuer` | a listed company, coded by its Legal Entity Identifier (LEI) | `issuer:529900K9B0N5BT694847` |
 
@@ -210,8 +212,8 @@ The language also has `non_working`, `paid_no_rest` and `tourist`, unused here.
 - `valid from 1998-01-01`, `valid to 2024-12-31`: the rule applies only between these days (both inclusive).
 - `cites "<source name>" [art "<article>"] [url "<url>"] label <label>`: the source. `art` names the legal article
   (`cites "Einigungsvertrag (Unification Treaty), Germany" art "2" label official` for German Unity Day). The label
-  says what kind of source it is: `official` (the authority itself; every citation in these files),
-  `benchmark` (a widely used reference set by others), `practice` (market practice), `secondary` (a report about
+  says what kind of source it is: `official` (the authority itself; nearly every citation in these files),
+  `benchmark` (a widely used reference set by others), `practice` (market practice, such as the Swiss move to T+1), `secondary` (a report about
   it). A few rules have no citation because the catalog names none; their comments say so.
 
 ## 3. weekends.rules
@@ -225,7 +227,7 @@ weekend country:AE = {SAT, SUN} from 2022-01-01;
 weekend exchange:XTAE = {SAT, SUN} from 2026-01-05;   # Tel Aviv Stock Exchange: Mon-Fri since 5 Jan 2026
 ```
 
-`from` gives the first day of a regime; the earlier regime ends there. In holidays-events a central bank or payment
+`from` gives the first day of a regime; the earlier regime ends there. In market-calendar a central bank or payment
 system without its own regime takes its country's; date-parser has no parent scopes, so those scopes (for example
 `central_bank:SAMA`, `settlement_system:SARIE`) are listed again with their country's regime. Comments in brackets
 are the catalog's own remarks, including switch dates still to be verified (Oman, Algeria).
@@ -236,22 +238,31 @@ are the catalog's own remarks, including switch dates still to be verified (Oman
 |---|---|---|
 | `us.rules` | NYSE holidays and early closes, Federal Reserve holidays (K.8), US bond market (SIFMA), FOMC decisions, minutes and press conferences, Fed blackout, BLS jobs report, New York Fed consumer expectations survey | 41 |
 | `uk_ch.rules` | Bank holidays of England and Wales (most also apply in Northern Ireland), Bank of England decisions, UK CPI (ONS), SIX Swiss Exchange, Swiss payment systems SIC and euroSIC, Swiss National Bank | 41 |
-| `apac_other.rules` | Rate decisions of 11 Asia-Pacific central banks, China's Spring Festival, India's national holidays, the Indian bank Saturdays and the NSE trading holidays, Yom Kippur at Tel Aviv, MSCI quarterly reviews, BOJ-NET and RITS closing days | 37 (38 declarations) |
-| `de_ez.rules` | TARGET2 (euro payment system), Bundesbank, Xetra, German nationwide and regional holidays, Eurex quarterly expiry | 30 |
+| `apac_other.rules` | Rate decisions of 11 Asia-Pacific central banks, China's Spring Festival, India's national holidays, the Indian bank Saturdays and the NSE trading holidays, Yom Kippur at Tel Aviv, MSCI quarterly reviews, BOJ-NET and RITS closing days, days without Australian dollar value dates | 47 (50 declarations) |
+| `de_ez.rules` | TARGET2 (euro payment system), Bundesbank, Xetra, German nationwide and regional holidays, Eurex quarterly expiry, the energy exchange EEX, trading days under the German Securities Trading Act from 2028 | 55 |
 | `cz.rules` | Czech National Bank rate decisions (Czech holidays come from libraries, not rules) | 1 |
-| `gcc.rules` | Islamic holidays and national days of Saudi Arabia and the UAE, Gulf central-bank decisions following the Fed | 11 (12 declarations) |
+| `gcc.rules` | Islamic holidays and national days of Saudi Arabia and the UAE, fixed holidays of Bahrain and its central bank, Gulf central-bank decisions following the Fed | 19 (20 declarations) |
+| `central_banks.rules` | Rate decisions of Banco de México, the Turkish central bank and the Riksbank; Norges Bank and the South African Reserve Bank (announced only) | 3 |
+| `settlement.rules` | The move of securities settlement to T+1 in October 2027: EU, UK, Switzerland | 7 |
 | `issuers.rules` | AGMs with a pattern (Lufthansa, LVMH) and ex-dividend days of four listed companies | 6 |
 | `br.rules` | Days on which Brazil's central bank publishes no PTAX dollar fixing | 16 |
 | `ca.rules` | Closing days of Lynx, Canada's large-value payment system; Bank of Canada rate announcements (announced only) | 10 |
 | `ru_cis.rules` | Russian non-working holidays, Bank of Russia key-rate meetings | 9 |
-| `weekends.rules` | Weekend regimes that are not Saturday-Sunday | 0 (31 weekend lines) |
-| **Total** | | **202** |
+| `ar.rules` | One-off closures of the Argentine central bank's exchange-rate publication | 4 |
+| `co.rules` | Colombia's bank closing day at the end of the year | 1 |
+| `th.rules` | Two additional closures of the Stock Exchange of Thailand in 2026 | 2 |
+| `za.rules` | South Africa's Christmas Day and Day of Goodwill | 2 |
+| `weekends.rules` | Weekend regimes that are not Saturday-Sunday | 0 (35 weekend lines) |
+| **Total** | | **264** |
 
-By kind, 166 rules are closing days (`closed`), 31 are events and 5 are early closes (`short_day`). By scope, 48
-belong to central banks (27 closing days, 21 events such as rate decisions), 43 to settlement systems, 46 to
-exchanges, 37 to countries, 11 to segments, 9 to subdivisions, 6 to issuers and 2 to statistics offices.
+By kind, 218 rules are closing days (`closed`), 41 are events and 5 are early closes (`short_day`). By scope, 56
+belong to exchanges, 55 to central banks (31 closing days, 24 events such as rate decisions), 50 to settlement systems,
+43 to countries, 33 to segments, 10 to the Australian dollar, 9 to subdivisions, 6 to issuers and 2 to statistics
+offices.
 
-The 43 events whose dates are only ever announced have no rule; each has a comment with its key and source.
+The 56 events whose dates are only ever announced have no rule; each has a comment with its key and source. Eleven
+catalog rules can't be written in the language and are listed in `apac_other.rules`: the two Eids of Indonesia, Malaysia,
+Brunei and Singapore (the MABIMS crescent criterion) and three Bangladeshi holidays (the Hindu calendar).
 
 Some files refer to rules in others (`@fed.fomc_decision` from `us.rules` is used in `apac_other.rules` and
 `gcc.rules`; `msci.rebalance` needs the NYSE holidays; the ex-dividend rules need the Xetra calendar), so load
@@ -266,7 +277,7 @@ from datetime import date
 from pathlib import Path
 from lark_schedule.rules import parse_rules
 
-rules_dir = Path("../holidays-events")
+rules_dir = Path("../market-calendar")
 text = "\n".join(p.read_text() for p in sorted(rules_dir.glob("*.rules")))
 
 # the AGMs have no rule, only announced dates; the ex-dividend rules refer to them
@@ -317,43 +328,45 @@ Output (shortened):
 
 ## 6. Verification
 
-Every rule was compared day by day for the years **2021 to 2031** with the projections of the holidays-events rule
-engine (the same catalog rule, evaluated by holidays-events itself), the
+Every rule was compared day by day for the years **2021 to 2031** with the projections of the market-calendar rule
+engine (the same catalog rule, evaluated by market-calendar itself), the
 scenario names of the moon-sighting rules included.
 
 | Files | Rules | Agree | Differ |
 |---|---|---|---|
 | `us.rules` | 40 | 40 | 0 |
 | `uk_ch.rules` | 41 | 41 | 0 |
-| `apac_other.rules` | 23 | 23 | 0 |
-| `de_ez.rules`, `cz.rules` | 31 | 31 | 0 |
+| `apac_other.rules` | 33 | 33 | 0 |
+| `de_ez.rules`, `cz.rules` | 56 | 56 | 0 |
 | `issuers.rules` | 6 | 6 | 0 |
-| `gcc.rules` | 11 | 11 | 0 |
+| `gcc.rules` | 19 | 19 | 0 |
 | `br.rules`, `ca.rules` | 26 | 26 | 0 |
 | `ru_cis.rules` | 9 | 9 | 0 |
-| **Total** | **187** | **187** | **0** |
+| `central_banks.rules`, `settlement.rules` | 10 | 10 | 0 |
+| `ar.rules`, `co.rules`, `th.rules`, `za.rules` | 9 | 9 | 0 |
+| **Total** | **249** | **249** | **0** |
 
-A rule with several versions counts once (`cn.chinese_new_year`, `ae.eid_al_fitr`).
+A rule with several versions counts once (`cn.chinese_new_year`, `ae.eid_al_fitr`, `aud.anzac_day`).
 
 `fed.fomc_press_conference`, added later, is not in the comparison; its dates are those of `fed.fomc_decision`.
 The Indian rules (`in.*`, `rbi.second_fourth_saturday` and the ten NSE trading holidays `xnse.*`) were written here,
 from RBI sources and from the BSE holidays of the exchange_calendars library for 2024 to 2026 (every weekday date
 agrees); the catalog has no rule for them, so they are not in the comparison either.
 
-Checked again on 2026-11-20 against the catalog of 2026-11-19: the 184 rules with dates in 2021 to 2031 agree day
-by day (the other three wait for an announced AGM); the only rule here without one there is the press conference.
-The catalog had added one announced-only event since (`boc.rate_announcement`, now in `ca.rules`) and new sources
-for the two Ramadan sessions. The weekends of Bahrain and of Zahav (Israel's RTGS), also new there, are not in
-`weekends.rules`, which only lists scopes these files use.
+Last checked on 2026-12-28 against the catalog of 2026-12-27: the 246 rules with dates in 2021 to 2031 agree day by day
+(the other three wait for an announced AGM). Since the check of 2026-11-20 the catalog had added 86 rules and changed or
+removed none: 62 became rules here, 13 are only announced and 11 can't be written in the language (section 4). The
+catalog's weekends for countries without a rule here (such as Bangladesh or Iraq) are not in `weekends.rules`, which only
+lists scopes these files use.
 
 Equivalent but indirect forms (both engines agree, the comments explain them):
 
 - The January jobs report (`bls.employment_situation`) is `3 JAN > NEXT FRI`, a closed form of the BLS's
   "early-January releases move one week later" adjustment.
-- The German ex-dividend days use the Xetra calendar; holidays-events uses the issuer's calendar (weekdays only).
+- The German ex-dividend days use the Xetra calendar; market-calendar uses the issuer's calendar (weekdays only).
   The results are the same for 2021-2031 but would differ if a day after an AGM were a Xetra holiday.
 - `> PRECEDING` on central-bank scopes without closing-day rules (Eurex, CNB, the Asia-Pacific banks) only skips
-  weekends, as in holidays-events.
+  weekends, as in market-calendar.
 - "On or after a weekday" is written `16 JAN - 1D > NEXT WED` (`NEXT` is strictly after), which is exact.
 
 ## 7. Gaps in the language, and how they were closed

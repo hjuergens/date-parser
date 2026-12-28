@@ -62,7 +62,7 @@ for what isn't dates (attributes, announcements, the API for hosts).
 
 [rules.lark](src/lark_schedule/rules.lark) puts the schedule language inside declarations
 (`rule KEY for CLASS in SCOPES [except SCOPES] [valid from/to] = <schedule> [with …] [cites …];`, `weekend`, `calendar`),
-as drafted for the rule catalog of holidays-events (its `docs/rule-grammar.md`, O-74), and
+as drafted for the rule catalog of market-calendar (its `docs/rule-grammar.md`, O-74), and
 [catalog.py](src/lark_schedule/catalog.py) evaluates them ([rules.py](src/lark_schedule/rules.py) only builds the
 declarations from the parse tree; date-rule-antlr-python copies catalog.py unchanged):
 
@@ -97,7 +97,7 @@ catalog.schedule("T > SPOT EURUSD ON usd_eur")(catalog.context(date(2026, 7, 2))
   it with `@key`, and a reference to a key that is neither a rule nor announced is a load error.
 - **`with kind = event`** marks a dated event (a decision, a release, an auction) that leaves the day as it is, unlike
   `closed`, `non_working` and `working_day`.
-- **[../holidays-events/](../holidays-events/)** holds the projection rules of holidays-events written in this language,
+- **[../market-calendar/](../market-calendar/)** holds the projection rules of market-calendar written in this language,
   with comments for readers without context, checked day by day against its rule engine.
 
 The shared cases of [examples/rules.txt](../examples/rules.txt) ([test_rule_cases.py](tests/test_rule_cases.py)) check these

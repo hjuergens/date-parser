@@ -30,7 +30,7 @@ date-parser/
 │   │   └── Secondary (4 implementations)
 │   ├── Runtime & Infrastructure/
 │   └── Domain Applications/
-│       └── holidays-events/ (229 rules)
+│       └── market-calendar/ (264 rules)
 └── Supporting Assets/
     ├── Examples & Test Data/
     ├── Experiments/ (12 implementations)
@@ -45,7 +45,7 @@ Provides multiple independent ways to categorize components:
 - **Maturity Level**: Production, Secondary, Experimental
 - **Feature Completeness**: Full, Near-Full, Partial, Minimal
 - **Performance**: Linear, Quadratic, Cubic
-- **Use Case Specialization**: Holidays-Events, Financial, General, etc.
+- **Use Case Specialization**: Market-Calendar, Financial, General, etc.
 
 ### 3. **Dimensions** (Detailed Attributes)
 Fine-grained characteristics for comparison:
@@ -67,7 +67,7 @@ Fine-grained characteristics for comparison:
 - **Experimental Implementations**: 12
 - **Languages**: 7 (Java, Python, C, Clojure, JavaScript, Scala, Haskell)
 - **Test Cases**: 6,070
-- **Holidays-Events Rules**: 229
+- **Market-Calendar Rules**: 264
 
 ### Validation
 - **Validation Period**: 2021-2031 (12 years)
@@ -219,7 +219,7 @@ When the project changes (new implementations, deprecated implementations, featu
 ## 📞 Related Resources
 
 - **Project README**: [`../README.md`](../README.md) - Main project documentation
-- **Holidays-Events**: [`../holidays-events/README.md`](../holidays-events/README.md) - Rule language specification
+- **Market-Calendar**: [`../market-calendar/README.md`](../market-calendar/README.md) - Rule language specification
 - **Website**: `https://hjuergens.github.io/date-parser/` - Generated project website
 - **Test Cases**: [`../examples/`](../examples/) - Shared test suites
 
@@ -264,7 +264,7 @@ The date-parser project's complexity (21 implementations, 7 languages, thousands
 ✅ **Focus on production implementations** (6 out of 21)
 ✅ **Consider archiving** experimental implementations
 ✅ **Automate testing** across all implementations
-✅ **Monitor validation** against holidays-events
+✅ **Monitor validation** against market-calendar
 
 ---
 

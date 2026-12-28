@@ -1,11 +1,11 @@
-# Grammar Features Not Covered by holidays-events Rules
+# Grammar Features Not Covered by market-calendar Rules
 
-This document identifies which features of the Lark schedule grammar (in `date-rule-lark/src/lark_schedule/rules.lark`) are **not used** in the holidays-events rule files.
+This document identifies which features of the Lark schedule grammar (in `date-rule-lark/src/lark_schedule/rules.lark`) are **not used** in the market-calendar rule files.
 
 ## Analysis Methodology
 
 1. Examined all grammar rules and terminals in `rules.lark`
-2. Searched through all `*.rules` files in `holidays-events/` directory
+2. Searched through all `*.rules` files in `market-calendar/` directory
 3. Identified grammar features that appear in the grammar but not in any rule file
 
 ## Unused Grammar Features
@@ -116,7 +116,7 @@ This document identifies which features of the Lark schedule grammar (in `date-r
 ## Summary
 
 ### Total Grammar Features: ~100+ rules and terminals
-### Features Used in holidays-events: ~80-90
+### Features Used in market-calendar: ~80-90
 ### Features NOT Used: ~20-30
 
 ### Most Significant Unused Features:
@@ -134,21 +134,21 @@ This document identifies which features of the Lark schedule grammar (in `date-r
 
 ## Recommendations
 
-The holidays-events rules currently use a subset of the available grammar features. The unused features are either:
+The market-calendar rules currently use a subset of the available grammar features. The unused features are either:
 
 1. **Not needed** for the current set of holidays (e.g., Hindu calendar, Orthodox Easter for non-Orthodox countries)
 2. **Could be useful** but haven't been needed yet (e.g., calendar declarations, POSTPONE shifts)
 3. **Redundant** with other features (e.g., explicit hijri_method when implicit UMMALQURA is sufficient)
 
-The grammar appears to be **more comprehensive** than what's currently needed for the holidays-events rules, which is good for future extensibility.
+The grammar appears to be **more comprehensive** than what's currently needed for the market-calendar rules, which is good for future extensibility.
 
 ## Verification
 
-All findings were verified by searching through all `*.rules` files in the `holidays-events/` directory. The search was case-insensitive and excluded comments (lines starting with `#`).
+All findings were verified by searching through all `*.rules` files in the `market-calendar/` directory. The search was case-insensitive and excluded comments (lines starting with `#`).
 
 To verify these findings, run:
 ```bash
-cd holidays-events
+cd market-calendar
 grep -r "calendar\|HINDU\|ORTHODOX\|POSTPONE\|NEAREST\|BOW\|EOW" *.rules
 # Should return no results (except in comments)
 ```

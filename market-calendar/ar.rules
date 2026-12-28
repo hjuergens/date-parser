@@ -1,0 +1,41 @@
+# Argentina: one-off closures on which the central bank (BCRA) published no US dollar quotation, each by its own
+# decree. The regular holidays are not rules in the catalog; it takes them from the official list.
+#
+# Translated from market-calendar rules/catalog/ar.yaml.
+#
+# How to read a rule: "rule <key> for <event> in <scope> [valid from A to B] = <dates> with kind = ..., cites ...;"
+# says on which days the event <event> happens for the market, country or institution <scope>. The dates are single
+# calendar days, written as year-month-day; "[A : B]" is every day from A to B. "kind = closed" marks a day on which
+# the market is shut. Rules only project: the dates an authority publishes are data that replace a rule's dates for
+# that year, and dates that are only ever published have no rule. "cites" names the source the rule is taken from.
+# The full syntax is in README.md in this directory.
+#
+# Scopes used in this file:
+#   segment:AR_FX  The days on which the BCRA publishes exchange rates (America/Argentina/Buenos_Aires).
+
+
+# ===================================================================================================================
+# BCRA exchange-rate publication days (segment:AR_FX)
+# Checked in market-calendar against the BCRA's quotation history.
+# ===================================================================================================================
+
+# Census day, a national holiday for the population census of the 2020 round.
+rule ar_fx.census_2022 for census_day in segment:AR_FX = 2022-05-18
+  with kind = closed
+  cites "Decreto 42/2022, Argentina" art "1" label official;
+
+# National holiday declared at short notice after the attack on the Vice President.
+rule ar_fx.holiday_2022_09_02 for extraordinary_holiday in segment:AR_FX = 2022-09-02
+  with kind = closed
+  cites "DNU 573/2022, Argentina" art "1" label official;
+
+# Day of Respect for Cultural Diversity 2025: the movable holiday of Sunday 12 October moved to the Friday before.
+rule ar_fx.cultural_diversity_2025 for cultural_diversity_day in segment:AR_FX = 2025-10-10
+  with kind = closed
+  cites "Resolución JGM 139/2025, Argentina" label official;
+
+# Visit of Pope Leo XIV: national holiday on 9 November 2026 and bank holiday on 10 November (BCRA Comunicación A
+# 8487).
+rule ar_fx.papal_visit_2026 for papal_visit in segment:AR_FX = [2026-11-09 : 2026-11-10]
+  with kind = closed
+  cites "DNU 1103/2026, Argentina" art "2" label official;

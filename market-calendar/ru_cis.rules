@@ -1,7 +1,7 @@
 # Russia: the non-working public holidays of the Russian Federation, the days off and working Saturdays the
 # government moves around them every year, and the key-rate meetings of the Bank of Russia.
 #
-# Translated from holidays-events rules/catalog/ru_cis.yaml.
+# Translated from market-calendar rules/catalog/ru_cis.yaml.
 #
 # Background (from the catalog file): Russia's non-working holidays are listed in article 112 of the Labour Code. When
 # a holiday falls on a Saturday or Sunday, the law moves the day off to the next working day, but the government
